@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Tam Quốc Diễn Nghĩa — Bảng Xếp Hạng & Lịch Thi Đấu</title>
   <!-- Google Fonts: Be Vietnam Pro & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,9 +48,13 @@
       color: #141414;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
+    }
+    .touch-manipulation {
+      touch-action: manipulation;
     }
     /* Thanh cuộn tối giản */
     ::-webkit-scrollbar {
@@ -94,6 +98,13 @@
     .animate-modal-in {
       animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    @keyframes liveOverlayIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-live-in {
+      animation: liveOverlayIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     @keyframes toastIn {
       from { opacity: 0; transform: translate(-50%, 8px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -101,17 +112,19 @@
     .animate-toast-in {
       animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
+    .live-shell {
+      height: 100vh;
+      height: 100dvh;
+    }
   </style>
 </head>
-<body class="bg-white text-ink font-sans min-h-screen pb-20 selection:bg-ink selection:text-white">
+<body class="bg-white text-ink font-sans min-h-screen pb-28 selection:bg-ink selection:text-white">
 
-  <!-- ==================== HEADER & THANH ĐIỀU HƯỚNG ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-hairline">
-    <!-- Hàng chính: Thương hiệu & Hành động -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-15 sm:h-16 py-2.5 flex items-center justify-between gap-2">
       <!-- Thương hiệu -->
-      <div class="flex items-center gap-3 min-w-0">
-        <!-- Squircle mark đặc trưng Mobbin -->
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="w-9 h-9 rounded-[10px] bg-ink text-white flex items-center justify-center shrink-0">
           <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5"/>
@@ -125,24 +138,24 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-[16px] sm:text-[17px] font-bold tracking-[-0.025em] text-ink truncate">
+            <h1 class="text-[15.5px] sm:text-[17px] font-bold tracking-[-0.025em] text-ink truncate">
               Tam Quốc Diễn Nghĩa
             </h1>
             <span id="header-progress-badge" class="hidden sm:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-pill text-ink-muted tabular-nums shrink-0">
               0/6 trận
             </span>
           </div>
-          <p class="text-[12px] text-ink-muted truncate">Tào Ngụy · Đông Ngô · Thục Hán</p>
+          <p class="text-[11px] sm:text-[12px] text-ink-muted truncate">Tào Ngụy · Đông Ngô · Thục Hán</p>
         </div>
       </div>
 
       <!-- Nút tiện ích kiểu Stadium Pill -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           onclick="openRulesModal()"
-          class="h-9 px-3.5 rounded-full bg-white hover:bg-surface-subtle border border-hairline-strong text-[13px] font-medium text-ink transition inline-flex items-center gap-1.5 cursor-pointer"
+          class="h-9 px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-surface-subtle border border-hairline-strong text-[12.5px] sm:text-[13px] font-medium text-ink transition inline-flex items-center gap-1.5 cursor-pointer touch-manipulation"
         >
-          <svg class="w-3.5 h-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-ink-muted hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
           </svg>
           <span>Thể lệ</span>
@@ -150,8 +163,9 @@
 
         <button
           onclick="openResetModal()"
-          class="h-9 px-3.5 rounded-full bg-white hover:bg-[#FEF2F2] border border-hairline-strong hover:border-[#FECACA] text-[13px] font-medium text-ink-muted hover:text-[#B91C1C] transition inline-flex items-center gap-1.5 cursor-pointer"
-          title="Đặt lại toàn bộ tỉ số"
+          class="h-9 w-9 sm:w-auto sm:px-3.5 rounded-full bg-white hover:bg-[#FEF2F2] border border-hairline-strong hover:border-[#FECACA] text-[13px] font-medium text-ink-muted hover:text-[#B91C1C] transition inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+          title="Đặt lại toàn bộ tỉ số & đồng hồ"
+          aria-label="Đặt lại giải đấu"
         >
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -161,91 +175,29 @@
         </button>
       </div>
     </div>
-
-    <!-- Hàng phụ: Đồng hồ bấm giờ trọng tài -->
-    <div class="border-t border-hairline/80 bg-[#FAFAFA]/90">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2.5">
-          <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-[#C4C4C4] shrink-0 transition-colors"></span>
-          <div id="timer-display" class="text-[19px] sm:text-[21px] font-bold tracking-[-0.03em] tabular-nums text-ink min-w-[64px]">
-            15:00
-          </div>
-          <span id="timer-mode-label" class="text-[12px] font-medium text-ink-muted">
-            Trận 15p
-          </span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <!-- Segmented control chọn chế độ giờ -->
-          <div class="inline-flex items-center p-0.5 rounded-full bg-[#EDEDED]">
-            <button
-              id="btn-preset-match"
-              onclick="resetTimer(900, 'Trận 15p', 'match')"
-              class="px-2.5 py-1 rounded-full text-[12px] font-medium tabular-nums transition cursor-pointer bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
-            >
-              15:00
-            </button>
-            <button
-              id="btn-preset-rotate"
-              onclick="resetTimer(30, 'Xoay tua 30s', 'rotate')"
-              class="px-2.5 py-1 rounded-full text-[12px] font-medium tabular-nums transition cursor-pointer text-ink-muted hover:text-ink"
-            >
-              00:30
-            </button>
-          </div>
-
-          <!-- Primary CTA đen tuyền Mobbin -->
-          <button
-            id="btn-timer-toggle"
-            onclick="toggleTimer()"
-            class="h-8 px-3.5 rounded-full bg-ink hover:bg-ink-soft text-white text-[12px] font-medium transition inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <polygon points="6 4 20 12 6 20 6 4"/>
-            </svg>
-            <span>Bắt đầu</span>
-          </button>
-
-          <!-- Nút âm thanh -->
-          <button
-            id="btn-sound-toggle"
-            onclick="toggleSound()"
-            class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-muted hover:text-ink inline-flex items-center justify-center transition cursor-pointer"
-            title="Bật/Tắt tiếng còi hết giờ"
-            aria-label="Bật hoặc tắt tiếng còi"
-          >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
   </header>
 
   <!-- ==================== NỘI DUNG CHÍNH ==================== -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 space-y-11">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 space-y-10 sm:space-y-11">
 
     <!-- ==================== 1. BẢNG XẾP HẠNG ==================== -->
-    <section class="space-y-3.5">
+    <section class="space-y-3">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
+        <h2 class="text-[19px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
           Bảng xếp hạng
         </h2>
         <p class="text-[12px] text-ink-muted">
-          Ưu tiên: Điểm · Hiệu số · Bàn thắng · Đối đầu
+          Điểm · Hiệu số · Bàn thắng · Đối đầu
         </p>
       </div>
 
       <div class="bg-white rounded-2xl border border-hairline overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[780px]">
+          <table class="w-full text-left border-collapse min-w-[760px]">
             <thead>
               <tr class="border-b border-hairline bg-[#FAFAFA] text-[11px] font-medium text-ink-muted">
                 <th class="py-3 pl-4 pr-2 w-[52px] text-center sticky-col-1 bg-[#FAFAFA]">Hạng</th>
-                <th class="py-3 px-3 min-w-[160px] sticky-col-2 bg-[#FAFAFA] border-r border-hairline/70">Đội bóng</th>
+                <th class="py-3 px-3 min-w-[156px] sticky-col-2 bg-[#FAFAFA] border-r border-hairline/70">Đội bóng</th>
                 <th class="py-3 px-2.5 text-center whitespace-nowrap">Trận</th>
                 <th class="py-3 px-2.5 text-center whitespace-nowrap">Thắng (3đ)</th>
                 <th class="py-3 px-2.5 text-center whitespace-nowrap">Thắng LL (2đ)</th>
@@ -264,7 +216,7 @@
           </table>
         </div>
 
-        <!-- Ghi chú đối đầu trực tiếp (hiện khi cần phân định) -->
+        <!-- Ghi chú đối đầu trực tiếp -->
         <div id="tiebreaker-note" class="hidden px-4 sm:px-5 py-2.5 bg-[#FAFAFA] border-t border-hairline text-[12px] text-ink-soft flex items-center gap-2">
           <svg class="w-3.5 h-3.5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
@@ -316,14 +268,14 @@
       </div>
     </section>
 
-    <!-- ==================== 2. LỊCH THI ĐẤU & NHẬP TỈ SỐ ==================== -->
+    <!-- ==================== 2. LỊCH THI ĐẤU & BẤM GIỜ TỪNG TRẬN ==================== -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
+        <h2 class="text-[19px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
           Lịch thi đấu
         </h2>
         <p class="text-[12px] text-ink-muted">
-          Cách 2 bàn dừng ngay · Hòa đá luân lưu 3 quả
+          Chạm «Bấm giờ» từng trận để mở màn hình lớn
         </p>
       </div>
 
@@ -360,7 +312,7 @@
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <h2 class="text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
+          <h2 class="text-[19px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
             Tiền sân & hình phạt
           </h2>
           <span id="settlement-status-badge" class="text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-surface-pill text-ink-muted tabular-nums">
@@ -368,7 +320,7 @@
           </span>
         </div>
 
-        <!-- Ô nhập tổng tiền sân kiểu stadium pill -->
+        <!-- Ô nhập tổng tiền sân -->
         <div class="flex items-center gap-2.5 w-full sm:w-auto">
           <label for="pitch-fee-input" class="text-[13px] font-medium text-ink-muted whitespace-nowrap">
             Tổng tiền sân
@@ -394,6 +346,30 @@
     </section>
 
   </main>
+
+  <!-- ==================== THANH NỔI KHI ĐANG BẤM GIỜ NGOÀI MÀN HÌNH LỚN ==================== -->
+  <div id="floating-live-bar" class="fixed bottom-4 left-4 right-4 z-40 hidden justify-center pointer-events-none">
+    <button
+      onclick="reopenActiveMatch()"
+      class="pointer-events-auto w-full max-w-md h-14 px-4 rounded-full bg-ink hover:bg-ink-soft text-white shadow-[0_14px_32px_-8px_rgba(0,0,0,0.34)] flex items-center justify-between gap-3 transition active:scale-[0.99] cursor-pointer touch-manipulation"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="floating-live-dot" class="w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse shrink-0"></span>
+        <span id="floating-live-title" class="text-[13.5px] font-semibold truncate">Trận 1 · Tào Ngụy 0–0 Đông Ngô</span>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="floating-live-clock" class="text-[15px] font-bold tabular-nums tracking-tight">15:00</span>
+        <span class="text-[12px] font-semibold px-3 py-1 rounded-full bg-white text-ink">Mở</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- ==================== MÀN HÌNH PHÓNG TO TRẬN ĐẤU (MOBILE-FIRST FULLSCREEN) ==================== -->
+  <div id="live-match-overlay" class="fixed inset-0 z-50 hidden bg-white live-shell w-full overflow-hidden select-none">
+    <div id="live-match-shell" class="w-full max-w-lg mx-auto h-full flex flex-col animate-live-in">
+      <!-- Render động bởi renderLiveMatch() -->
+    </div>
+  </div>
 
   <!-- ==================== MODAL THỂ LỆ ==================== -->
   <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
@@ -479,7 +455,7 @@
         Đặt lại toàn bộ giải đấu?
       </h3>
       <p class="text-[13.5px] text-ink-muted leading-relaxed mb-6">
-        Toàn bộ tỉ số 6 trận đấu và bảng xếp hạng sẽ trở về trạng thái ban đầu. Thao tác này không thể hoàn tác.
+        Toàn bộ tỉ số, đồng hồ 6 trận đấu và bảng xếp hạng sẽ trở về trạng thái ban đầu. Thao tác này không thể hoàn tác.
       </p>
       <div class="flex items-center justify-end gap-2">
         <button
@@ -499,7 +475,7 @@
   </div>
 
   <!-- ==================== TOAST THÔNG BÁO ==================== -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-[13px] font-medium shadow-[0_12px_28px_-6px_rgba(0,0,0,0.28)] animate-toast-in">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-full bg-ink text-white text-[13px] font-medium shadow-[0_12px_28px_-6px_rgba(0,0,0,0.28)] animate-toast-in whitespace-nowrap">
     <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
     <span id="toast-message"></span>
   </div>
@@ -509,16 +485,26 @@
     // =========================================================================
     // 1. CẤU HÌNH ĐỘI BÓNG & BIỂU TRƯNG SQUIRCLE TỐI GIẢN
     // =========================================================================
+    const MATCH_DURATION_SECONDS = 900; // 15 phút
+    const ROTATE_DURATION_SECONDS = 30; // 30 giây xoay tua
+
     const TEAMS = {
       wei: {
         id: 'wei',
         name: 'Tào Ngụy',
         color: '#1D4ED8',
         dotClass: 'bg-[#1D4ED8]',
+        btnClass: 'bg-[#1D4ED8] hover:bg-[#1E40AF] active:bg-[#1E3A8A]',
         svg: `
           <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="#1D4ED8" stroke="#1E40AF" stroke-opacity="0.18"/>
             <text x="16" y="21.5" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Georgia, 'Times New Roman', serif">魏</text>
+          </svg>
+        `,
+        svgLg: `
+          <svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="39" height="39" rx="11" fill="#1D4ED8" stroke="#1E40AF" stroke-opacity="0.18"/>
+            <text x="20" y="27" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700" font-family="Georgia, 'Times New Roman', serif">魏</text>
           </svg>
         `,
       },
@@ -527,10 +513,17 @@
         name: 'Đông Ngô',
         color: '#DC2626',
         dotClass: 'bg-[#DC2626]',
+        btnClass: 'bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B]',
         svg: `
           <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="#DC2626" stroke="#991B1B" stroke-opacity="0.18"/>
             <text x="16" y="21.5" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Georgia, 'Times New Roman', serif">吳</text>
+          </svg>
+        `,
+        svgLg: `
+          <svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="39" height="39" rx="11" fill="#DC2626" stroke="#991B1B" stroke-opacity="0.18"/>
+            <text x="20" y="27" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700" font-family="Georgia, 'Times New Roman', serif">吳</text>
           </svg>
         `,
       },
@@ -539,10 +532,17 @@
         name: 'Thục Hán',
         color: '#059669',
         dotClass: 'bg-[#059669]',
+        btnClass: 'bg-[#059669] hover:bg-[#047857] active:bg-[#065F46]',
         svg: `
           <svg viewBox="0 0 32 32" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="0.5" y="0.5" width="31" height="31" rx="9" fill="#059669" stroke="#065F46" stroke-opacity="0.18"/>
             <text x="16" y="21.5" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700" font-family="Georgia, 'Times New Roman', serif">蜀</text>
+          </svg>
+        `,
+        svgLg: `
+          <svg viewBox="0 0 40 40" class="w-10 h-10 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="39" height="39" rx="11" fill="#059669" stroke="#065F46" stroke-opacity="0.18"/>
+            <text x="20" y="27" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700" font-family="Georgia, 'Times New Roman', serif">蜀</text>
           </svg>
         `,
       },
@@ -560,18 +560,35 @@
     const STORAGE_KEY = 'tam_quoc_football_state_v1';
 
     // =========================================================================
-    // 2. QUẢN LÝ TRẠNG THÁI (STATE) & LOCALSTORAGE
+    // 2. QUẢN LÝ TRẠNG THÁI (STATE) & ĐỒNG HỒ THEO TỪNG TRẬN
     // =========================================================================
-    let state = {
-      matches: SCHEDULE_TEMPLATE.map((m) => ({
-        ...m,
+    function createEmptyMatch(tpl) {
+      return {
+        ...tpl,
         homeScore: '',
         awayScore: '',
         homePen: '',
         awayPen: '',
-      })),
+        remainingSeconds: MATCH_DURATION_SECONDS,
+        timerEndTime: null,
+      };
+    }
+
+    let state = {
+      matches: SCHEDULE_TEMPLATE.map(createEmptyMatch),
       pitchFee: 0,
     };
+
+    // Trạng thái màn hình phóng to & đồng hồ xoay tua 30s
+    let activeLiveMatchId = null;
+    let rotationState = {
+      active: false,
+      remainingSeconds: ROTATE_DURATION_SECONDS,
+      endTime: null,
+    };
+    let soundEnabled = true;
+    let tickerInterval = null;
+    let wakeLockSentinel = null;
 
     function loadState() {
       try {
@@ -579,13 +596,34 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.matches) && parsed.matches.length === 6) {
-          state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => ({
-            ...tpl,
-            homeScore: parsed.matches[idx].homeScore ?? '',
-            awayScore: parsed.matches[idx].awayScore ?? '',
-            homePen: parsed.matches[idx].homePen ?? '',
-            awayPen: parsed.matches[idx].awayPen ?? '',
-          }));
+          const now = Date.now();
+          state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => {
+            const saved = parsed.matches[idx] || {};
+            let rem = typeof saved.remainingSeconds === 'number' && !isNaN(saved.remainingSeconds)
+              ? Math.max(0, Math.min(MATCH_DURATION_SECONDS, saved.remainingSeconds))
+              : MATCH_DURATION_SECONDS;
+            let endTime = typeof saved.timerEndTime === 'number' ? saved.timerEndTime : null;
+
+            if (endTime !== null) {
+              const left = Math.ceil((endTime - now) / 1000);
+              if (left <= 0) {
+                rem = 0;
+                endTime = null;
+              } else {
+                rem = left;
+              }
+            }
+
+            return {
+              ...tpl,
+              homeScore: saved.homeScore ?? '',
+              awayScore: saved.awayScore ?? '',
+              homePen: saved.homePen ?? '',
+              awayPen: saved.awayPen ?? '',
+              remainingSeconds: rem,
+              timerEndTime: endTime,
+            };
+          });
         }
         if (typeof parsed.pitchFee === 'number' && !isNaN(parsed.pitchFee)) {
           state.pitchFee = parsed.pitchFee;
@@ -601,6 +639,60 @@
       } catch (err) {
         console.error('Lỗi lưu localStorage:', err);
       }
+    }
+
+    function getMatchRemaining(m) {
+      if (m.timerEndTime !== null) {
+        return Math.max(0, Math.ceil((m.timerEndTime - Date.now()) / 1000));
+      }
+      return typeof m.remainingSeconds === 'number' ? m.remainingSeconds : MATCH_DURATION_SECONDS;
+    }
+
+    function isMatchRunning(m) {
+      return m.timerEndTime !== null;
+    }
+
+    function getRunningMatch() {
+      return state.matches.find((m) => m.timerEndTime !== null) || null;
+    }
+
+    function getRotationRemaining() {
+      if (rotationState.endTime !== null) {
+        return Math.max(0, Math.ceil((rotationState.endTime - Date.now()) / 1000));
+      }
+      return rotationState.remainingSeconds;
+    }
+
+    function formatClock(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(safe / 60);
+      const secs = safe % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function vibrate(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch (_) {}
+    }
+
+    async function syncWakeLock() {
+      const shouldKeepAwake =
+        activeLiveMatchId !== null &&
+        (getRunningMatch() !== null || (rotationState.active && rotationState.endTime !== null));
+
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (shouldKeepAwake && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        } else if (!shouldKeepAwake && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (_) {}
     }
 
     // =========================================================================
@@ -769,8 +861,342 @@
     }
 
     // =========================================================================
-    // 4. RENDER GIAO DIỆN
+    // 4. ĐIỀU KHIỂN ĐỒNG HỒ TỪNG TRẬN, XOAY TUA 30S & ÂM THANH CÒI
     // =========================================================================
+    function playWhistleSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.24, 0.48].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1420, now + offset);
+          gain.gain.setValueAtTime(0.28, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.2);
+        });
+      } catch (e) {
+        console.warn('Không phát được âm thanh:', e);
+      }
+    }
+
+    function ensureTickerRunning() {
+      const needsTick =
+        getRunningMatch() !== null ||
+        (rotationState.active && rotationState.endTime !== null);
+
+      if (needsTick && !tickerInterval) {
+        tickerInterval = setInterval(tickTimers, 250);
+      } else if (!needsTick && tickerInterval) {
+        clearInterval(tickerInterval);
+        tickerInterval = null;
+      }
+      syncWakeLock();
+    }
+
+    function pauseAllMatchTimers(exceptId = null) {
+      state.matches.forEach((m) => {
+        if (m.id !== exceptId && m.timerEndTime !== null) {
+          m.remainingSeconds = getMatchRemaining(m);
+          m.timerEndTime = null;
+        }
+      });
+    }
+
+    function startMatchTimer(matchId) {
+      const m = state.matches.find((item) => item.id === matchId);
+      if (!m) return;
+
+      // Tắt chế độ xoay tua nếu đang mở
+      rotationState.active = false;
+      rotationState.endTime = null;
+
+      // Dừng đồng hồ các trận khác (trên sân chỉ đá 1 trận 1 lúc)
+      pauseAllMatchTimers(matchId);
+
+      if (m.remainingSeconds <= 0) {
+        m.remainingSeconds = MATCH_DURATION_SECONDS;
+      }
+      m.timerEndTime = Date.now() + m.remainingSeconds * 1000;
+      saveState();
+      ensureTickerRunning();
+      renderAll();
+    }
+
+    function pauseMatchTimer(matchId) {
+      const m = state.matches.find((item) => item.id === matchId);
+      if (!m || m.timerEndTime === null) return;
+      m.remainingSeconds = getMatchRemaining(m);
+      m.timerEndTime = null;
+      saveState();
+      ensureTickerRunning();
+      renderAll();
+    }
+
+    function toggleMatchTimer(matchId) {
+      const m = state.matches.find((item) => item.id === matchId);
+      if (!m) return;
+      if (isMatchRunning(m)) {
+        pauseMatchTimer(matchId);
+      } else {
+        startMatchTimer(matchId);
+      }
+    }
+
+    function resetMatchTimer(matchId) {
+      const m = state.matches.find((item) => item.id === matchId);
+      if (!m) return;
+      rotationState.active = false;
+      rotationState.endTime = null;
+      m.timerEndTime = null;
+      m.remainingSeconds = MATCH_DURATION_SECONDS;
+      saveState();
+      ensureTickerRunning();
+      renderAll();
+      showToast(`Đã đặt lại đồng hồ Trận ${m.id} về 15:00`);
+    }
+
+    function startRotationTimer() {
+      pauseAllMatchTimers();
+      rotationState = {
+        active: true,
+        remainingSeconds: ROTATE_DURATION_SECONDS,
+        endTime: Date.now() + ROTATE_DURATION_SECONDS * 1000,
+      };
+      saveState();
+      ensureTickerRunning();
+      renderAll();
+    }
+
+    function toggleRotationTimer() {
+      if (!rotationState.active) {
+        startRotationTimer();
+        return;
+      }
+      if (rotationState.endTime !== null) {
+        rotationState.remainingSeconds = getRotationRemaining();
+        rotationState.endTime = null;
+      } else {
+        if (rotationState.remainingSeconds <= 0) {
+          rotationState.remainingSeconds = ROTATE_DURATION_SECONDS;
+        }
+        rotationState.endTime = Date.now() + rotationState.remainingSeconds * 1000;
+      }
+      ensureTickerRunning();
+      renderLiveMatch();
+      updateFloatingLiveBar();
+    }
+
+    function exitRotationMode() {
+      rotationState = {
+        active: false,
+        remainingSeconds: ROTATE_DURATION_SECONDS,
+        endTime: null,
+      };
+      ensureTickerRunning();
+      renderLiveMatch();
+      updateFloatingLiveBar();
+    }
+
+    function tickTimers() {
+      let stateChanged = false;
+
+      // 1. Kiểm tra đồng hồ trận đang chạy
+      const running = getRunningMatch();
+      if (running) {
+        const rem = getMatchRemaining(running);
+        if (rem <= 0) {
+          running.remainingSeconds = 0;
+          running.timerEndTime = null;
+          // Nếu hết giờ mà chưa ghi bàn nào -> ghi nhận 0-0 để mở luân lưu
+          if (running.homeScore === '' && running.awayScore === '') {
+            running.homeScore = '0';
+            running.awayScore = '0';
+          }
+          saveState();
+          playWhistleSound();
+          vibrate([150, 90, 150, 90, 220]);
+          showToast(`Hết giờ Trận ${running.id}!`);
+          stateChanged = true;
+        }
+      }
+
+      // 2. Kiểm tra đồng hồ xoay tua 30s
+      if (rotationState.active && rotationState.endTime !== null) {
+        const rotRem = getRotationRemaining();
+        if (rotRem <= 0) {
+          rotationState.remainingSeconds = 0;
+          rotationState.endTime = null;
+          playWhistleSound();
+          vibrate([140, 80, 140]);
+          showToast('Hết 30 giây xoay tua! Vào sân thôi!');
+          stateChanged = true;
+        }
+      }
+
+      if (stateChanged) {
+        ensureTickerRunning();
+        renderAll();
+        return;
+      }
+
+      // Cập nhật text đồng hồ nhẹ (không rebuild DOM)
+      updateClockDisplays();
+    }
+
+    function updateClockDisplays() {
+      // Cập nhật giờ trên các thẻ trận đấu
+      state.matches.forEach((m) => {
+        const el = document.querySelector(`[data-card-timer="${m.id}"]`);
+        if (el) {
+          el.textContent = formatClock(getMatchRemaining(m));
+        }
+      });
+
+      // Cập nhật đồng hồ lớn trong màn hình phóng to
+      if (activeLiveMatchId !== null) {
+        const display = document.getElementById('live-timer-display');
+        if (display) {
+          const sizeCls = display.dataset.compact === '1'
+            ? 'text-[44px] sm:text-[54px] leading-none font-bold tracking-[-0.045em] tabular-nums'
+            : 'text-[66px] sm:text-[78px] leading-none font-bold tracking-[-0.045em] tabular-nums';
+
+          if (rotationState.active) {
+            const rotRem = getRotationRemaining();
+            display.textContent = formatClock(rotRem);
+            display.className = rotRem === 0
+              ? `${sizeCls} text-[#DC2626] animate-pulse`
+              : `${sizeCls} text-[#B45309]`;
+          } else {
+            const m = state.matches.find((item) => item.id === activeLiveMatchId);
+            if (m) {
+              const rem = getMatchRemaining(m);
+              display.textContent = formatClock(rem);
+              if (rem === 0) {
+                display.className = `${sizeCls} text-[#DC2626] animate-pulse`;
+              } else if (rem <= 30 && isMatchRunning(m)) {
+                display.className = `${sizeCls} text-[#B45309]`;
+              } else {
+                display.className = `${sizeCls} text-ink`;
+              }
+            }
+          }
+        }
+      }
+
+      updateFloatingLiveBar();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      renderLiveMatch();
+      showToast(soundEnabled ? 'Đã bật tiếng còi hết giờ' : 'Đã tắt tiếng còi');
+    }
+
+    // =========================================================================
+    // 5. MỞ / THU GỌN MÀN HÌNH PHÓNG TO TRẬN ĐẤU
+    // =========================================================================
+    function openLiveMatch(matchId, autoStart = false) {
+      const m = state.matches.find((item) => item.id === matchId);
+      if (!m) return;
+
+      activeLiveMatchId = matchId;
+      rotationState.active = false;
+      rotationState.endTime = null;
+
+      const overlay = document.getElementById('live-match-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      const res = evaluateMatch(m);
+      if (autoStart && !isMatchRunning(m) && res.status !== 'completed' && getMatchRemaining(m) > 0) {
+        startMatchTimer(matchId);
+      } else {
+        ensureTickerRunning();
+        renderLiveMatch();
+        updateFloatingLiveBar();
+      }
+    }
+
+    function closeLiveMatch() {
+      activeLiveMatchId = null;
+      const overlay = document.getElementById('live-match-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      document.body.style.overflow = '';
+      syncWakeLock();
+      updateFloatingLiveBar();
+    }
+
+    function switchToNextMatch(nextId) {
+      const next = state.matches.find((item) => item.id === nextId);
+      if (!next) {
+        closeLiveMatch();
+        return;
+      }
+      rotationState = {
+        active: false,
+        remainingSeconds: ROTATE_DURATION_SECONDS,
+        endTime: null,
+      };
+      activeLiveMatchId = nextId;
+      ensureTickerRunning();
+      renderLiveMatch();
+      updateFloatingLiveBar();
+    }
+
+    function reopenActiveMatch() {
+      const running = getRunningMatch();
+      if (running) {
+        openLiveMatch(running.id, false);
+      } else if (rotationState.active) {
+        openLiveMatch(1, false);
+      }
+    }
+
+    function updateFloatingLiveBar() {
+      const bar = document.getElementById('floating-live-bar');
+      const running = getRunningMatch();
+
+      if (activeLiveMatchId !== null || !running) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+
+      const home = TEAMS[running.home];
+      const away = TEAMS[running.away];
+      const hs = running.homeScore === '' ? '0' : running.homeScore;
+      const as = running.awayScore === '' ? '0' : running.awayScore;
+
+      document.getElementById('floating-live-title').textContent =
+        `Trận ${running.id} · ${home.name} ${hs}–${as} ${away.name}`;
+      document.getElementById('floating-live-clock').textContent =
+        formatClock(getMatchRemaining(running));
+
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 6. RENDER GIAO DIỆN CHÍNH & MÀN HÌNH PHÓNG TO
+    // =========================================================================
+    const ICON_PLAY = `<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+    const ICON_PAUSE = `<svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+    const ICON_EXPAND = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+    const ICON_SOUND_ON = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+    const ICON_SOUND_OFF = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+    const ICON_BACK = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>`;
+    const ICON_RESET = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+    const ICON_CLOCK = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
     function formatVND(amount) {
       return Math.round(amount).toLocaleString('vi-VN') + ' đ';
     }
@@ -861,11 +1287,21 @@
       const away = TEAMS[m.away];
       const ref = TEAMS[m.ref];
       const res = evaluateMatch(m);
+      const running = isMatchRunning(m);
+      const rem = getMatchRemaining(m);
 
-      const hasAnyValue = m.homeScore !== '' || m.awayScore !== '' || m.homePen !== '' || m.awayPen !== '';
+      const hasAnyValue =
+        m.homeScore !== '' ||
+        m.awayScore !== '' ||
+        m.homePen !== '' ||
+        m.awayPen !== '' ||
+        rem !== MATCH_DURATION_SECONDS ||
+        running;
 
       let statusBadge = '';
-      if (res.status === 'completed') {
+      if (running) {
+        statusBadge = `<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>Đang đá</span>`;
+      } else if (res.status === 'completed') {
         if (res.isMercyRule) {
           statusBadge = `<span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857]">Cách 2 bàn</span>`;
         } else if (res.isPen) {
@@ -892,14 +1328,14 @@
 
       const penSection = showPenBox
         ? `
-          <div class="mt-4 pt-3.5 border-t border-hairline bg-[#FAFAFA] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-4 -mb-4 sm:-mb-5 rounded-b-2xl">
+          <div class="mt-4 pt-3.5 border-t border-hairline bg-[#FAFAFA] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3.5">
             <div class="flex items-center justify-between mb-2.5">
               <span class="text-[12px] font-semibold text-ink">Luân lưu (3 quả)</span>
               <span class="text-[11px] text-ink-muted">Thắng +2đ · Thua +1đ</span>
             </div>
             <div class="flex items-center justify-center gap-3">
               <div class="flex items-center gap-1.5">
-                <button onclick="adjustScore(${m.id}, 'homePen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer">−</button>
+                <button onclick="adjustScore(${m.id}, 'homePen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
                 <input
                   type="number" min="0" inputmode="numeric"
                   data-score-key="${m.id}-homePen"
@@ -908,11 +1344,11 @@
                   oninput="updateScore(${m.id}, 'homePen', this.value)"
                   class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
                 />
-                <button onclick="adjustScore(${m.id}, 'homePen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer">+</button>
+                <button onclick="adjustScore(${m.id}, 'homePen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
               </div>
               <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Pen</span>
               <div class="flex items-center gap-1.5">
-                <button onclick="adjustScore(${m.id}, 'awayPen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer">−</button>
+                <button onclick="adjustScore(${m.id}, 'awayPen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
                 <input
                   type="number" min="0" inputmode="numeric"
                   data-score-key="${m.id}-awayPen"
@@ -921,7 +1357,7 @@
                   oninput="updateScore(${m.id}, 'awayPen', this.value)"
                   class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
                 />
-                <button onclick="adjustScore(${m.id}, 'awayPen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer">+</button>
+                <button onclick="adjustScore(${m.id}, 'awayPen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
               </div>
             </div>
             ${penWarning}
@@ -929,8 +1365,46 @@
         `
         : '';
 
+      // Trạng thái nút Bấm giờ dưới mỗi thẻ trận
+      let timerStatusText = '15 phút';
+      let timerDotCls = 'bg-[#D4D4D4]';
+      let actionBtnLabel = 'Bấm giờ';
+      let actionBtnIcon = ICON_PLAY;
+      let actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
+      let autoStartOnOpen = true;
+
+      if (running) {
+        timerStatusText = 'Đang chạy';
+        timerDotCls = 'bg-[#10B981] animate-pulse';
+        actionBtnLabel = 'Phóng to';
+        actionBtnIcon = ICON_EXPAND;
+        actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
+        autoStartOnOpen = false;
+      } else if (res.status === 'completed') {
+        timerStatusText = rem === 0 ? 'Hết giờ' : 'Đã dừng';
+        timerDotCls = 'bg-[#D4D4D4]';
+        actionBtnLabel = 'Mở màn hình';
+        actionBtnIcon = ICON_EXPAND;
+        actionBtnCls = 'bg-white hover:bg-surface-pill text-ink border border-hairline-strong';
+        autoStartOnOpen = false;
+      } else if (rem === 0) {
+        timerStatusText = 'Hết giờ';
+        timerDotCls = 'bg-[#DC2626]';
+        actionBtnLabel = 'Mở màn hình';
+        actionBtnIcon = ICON_EXPAND;
+        actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
+        autoStartOnOpen = false;
+      } else if (rem < MATCH_DURATION_SECONDS) {
+        timerStatusText = 'Tạm dừng';
+        timerDotCls = 'bg-[#F59E0B]';
+        actionBtnLabel = 'Tiếp tục';
+        actionBtnIcon = ICON_PLAY;
+        actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
+        autoStartOnOpen = true;
+      }
+
       return `
-        <div class="bg-white rounded-2xl border border-hairline hover:border-hairline-strong p-4 sm:p-5 transition-colors">
+        <div class="bg-white rounded-2xl border ${running ? 'border-ink' : 'border-hairline hover:border-hairline-strong'} p-4 sm:p-5 transition-colors overflow-hidden">
           <!-- Meta trận đấu -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div class="flex items-center gap-2 flex-wrap">
@@ -944,24 +1418,24 @@
             </div>
             ${
               hasAnyValue
-                ? `<button onclick="clearMatch(${m.id})" class="text-[12px] font-medium text-ink-faint hover:text-[#B91C1C] transition cursor-pointer">Xóa</button>`
+                ? `<button onclick="clearMatch(${m.id})" class="text-[12px] font-medium text-ink-faint hover:text-[#B91C1C] transition cursor-pointer touch-manipulation">Xóa</button>`
                 : ''
             }
           </div>
 
           <!-- Bảng nhập tỉ số -->
-          <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-3 sm:gap-4">
+          <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 sm:gap-4">
             <!-- Đội nhà -->
-            <div class="flex flex-col items-center sm:items-end gap-1.5 pt-1.5 min-w-0">
+            <div class="flex flex-col items-center sm:items-end gap-1.5 pt-1 min-w-0">
               <div class="flex flex-col-reverse sm:flex-row items-center gap-1.5 sm:gap-2.5">
-                <span class="font-semibold text-[13.5px] sm:text-[14.5px] text-ink text-center sm:text-right whitespace-nowrap">${home.name}</span>
+                <span class="font-semibold text-[13px] sm:text-[14.5px] text-ink text-center sm:text-right whitespace-nowrap">${home.name}</span>
                 ${home.svg}
               </div>
               ${homePtsBadge}
             </div>
 
             <!-- Khung tỉ số trung tâm + stepper gọn bên dưới -->
-            <div class="flex items-start gap-2">
+            <div class="flex items-start gap-1.5 sm:gap-2">
               <div class="flex flex-col items-center gap-1.5">
                 <input
                   type="number" min="0" inputmode="numeric"
@@ -969,11 +1443,11 @@
                   value="${m.homeScore}"
                   placeholder="–"
                   oninput="updateScore(${m.id}, 'homeScore', this.value)"
-                  class="w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
+                  class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
                 />
-                <div class="inline-flex items-center w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
-                  <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition" aria-label="Giảm tỉ số ${home.name}">−</button>
-                  <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition" aria-label="Tăng tỉ số ${home.name}">+</button>
+                <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
+                  <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${home.name}">−</button>
+                  <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${home.name}">+</button>
                 </div>
               </div>
 
@@ -986,26 +1460,42 @@
                   value="${m.awayScore}"
                   placeholder="–"
                   oninput="updateScore(${m.id}, 'awayScore', this.value)"
-                  class="w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
+                  class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
                 />
-                <div class="inline-flex items-center w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
-                  <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition" aria-label="Giảm tỉ số ${away.name}">−</button>
-                  <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition" aria-label="Tăng tỉ số ${away.name}">+</button>
+                <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
+                  <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${away.name}">−</button>
+                  <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${away.name}">+</button>
                 </div>
               </div>
             </div>
 
             <!-- Đội khách -->
-            <div class="flex flex-col items-center sm:items-start gap-1.5 pt-1.5 min-w-0">
+            <div class="flex flex-col items-center sm:items-start gap-1.5 pt-1 min-w-0">
               <div class="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5">
                 ${away.svg}
-                <span class="font-semibold text-[13.5px] sm:text-[14.5px] text-ink text-center sm:text-left whitespace-nowrap">${away.name}</span>
+                <span class="font-semibold text-[13px] sm:text-[14.5px] text-ink text-center sm:text-left whitespace-nowrap">${away.name}</span>
               </div>
               ${awayPtsBadge}
             </div>
           </div>
 
           ${penSection}
+
+          <!-- Thanh bấm giờ phóng to cho từng trận -->
+          <div class="mt-4 pt-3 border-t border-hairline flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${timerDotCls} shrink-0"></span>
+              <span data-card-timer="${m.id}" class="text-[14px] font-bold tabular-nums text-ink">${formatClock(rem)}</span>
+              <span class="text-[12px] text-ink-muted">${timerStatusText}</span>
+            </div>
+            <button
+              onclick="openLiveMatch(${m.id}, ${autoStartOnOpen})"
+              class="h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation ${actionBtnCls}"
+            >
+              ${actionBtnIcon}
+              <span>${actionBtnLabel}</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -1026,6 +1516,295 @@
           try { nextInput.setSelectionRange(len, len); } catch (_) {}
         }
       }
+    }
+
+    function renderLiveMatch() {
+      if (activeLiveMatchId === null) return;
+      const m = state.matches.find((item) => item.id === activeLiveMatchId);
+      if (!m) return;
+
+      const home = TEAMS[m.home];
+      const away = TEAMS[m.away];
+      const ref = TEAMS[m.ref];
+      const res = evaluateMatch(m);
+      const running = isMatchRunning(m);
+      const rem = getMatchRemaining(m);
+
+      const hsVal = parseScore(m.homeScore);
+      const asVal = parseScore(m.awayScore);
+      const displayHomeScore = hsVal === null ? 0 : hsVal;
+      const displayAwayScore = asVal === null ? 0 : asVal;
+      const isTiedWithScores = hsVal !== null && asVal !== null && hsVal === asVal;
+
+      // Xác định trạng thái đồng hồ & nhãn
+      let statusPillHtml = '';
+      let clockText = formatClock(rem);
+      let clockColorCls = 'text-ink';
+      let primaryTimerBtnHtml = '';
+      let secondaryTimerBtnHtml = '';
+
+      if (rotationState.active) {
+        const rotRem = getRotationRemaining();
+        const rotRunning = rotationState.endTime !== null;
+        clockText = formatClock(rotRem);
+        clockColorCls = rotRem === 0 ? 'text-[#DC2626] animate-pulse' : 'text-[#B45309]';
+        statusPillHtml = rotRem === 0
+          ? `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C]">Hết 30 giây xoay tua</span>`
+          : `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FFFBEB] text-[#B45309]"><span class="w-2 h-2 rounded-full bg-[#F59E0B] ${rotRunning ? 'animate-pulse' : ''}"></span>Xoay tua vào sân (30s)</span>`;
+
+        primaryTimerBtnHtml = `
+          <button onclick="toggleRotationTimer()" class="h-11 px-6 rounded-full ${rotRunning ? 'bg-surface-pill hover:bg-surface-hover text-ink border border-hairline-strong' : 'bg-ink hover:bg-ink-soft text-white'} text-[13.5px] font-semibold inline-flex items-center gap-2 transition active:scale-[0.97] cursor-pointer touch-manipulation">
+            ${rotRunning ? ICON_PAUSE : ICON_PLAY}
+            <span>${rotRunning ? 'Tạm dừng' : rotRem === 0 ? 'Đếm lại 30s' : 'Tiếp tục'}</span>
+          </button>
+        `;
+        secondaryTimerBtnHtml = `
+          <button onclick="exitRotationMode()" class="h-11 px-4 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-[13px] font-medium text-ink-soft inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation">
+            <span>Đồng hồ trận</span>
+          </button>
+        `;
+      } else {
+        if (rem === 0) {
+          clockColorCls = 'text-[#DC2626] animate-pulse';
+        } else if (rem <= 30 && running) {
+          clockColorCls = 'text-[#B45309]';
+        }
+
+        if (running) {
+          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>Đang thi đấu</span>`;
+        } else if (res.isMercyRule) {
+          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]">Dừng trận · Cách 2 bàn</span>`;
+        } else if (rem === 0) {
+          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C]">Hết giờ 15 phút</span>`;
+        } else if (rem < MATCH_DURATION_SECONDS) {
+          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FFFBEB] text-[#B45309]">Tạm dừng</span>`;
+        } else {
+          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1 rounded-full bg-surface-pill text-ink-muted">Sẵn sàng · 15 phút</span>`;
+        }
+
+        const startLabel = rem === 0 ? 'Đá lại 15:00' : rem < MATCH_DURATION_SECONDS ? 'Tiếp tục' : 'Bắt đầu';
+        primaryTimerBtnHtml = `
+          <button onclick="toggleMatchTimer(${m.id})" class="h-11 px-6 rounded-full ${running ? 'bg-surface-pill hover:bg-surface-hover text-ink border border-hairline-strong' : 'bg-ink hover:bg-ink-soft text-white'} text-[13.5px] font-semibold inline-flex items-center gap-2 transition active:scale-[0.97] cursor-pointer touch-manipulation">
+            ${running ? ICON_PAUSE : ICON_PLAY}
+            <span>${running ? 'Tạm dừng' : startLabel}</span>
+          </button>
+        `;
+        secondaryTimerBtnHtml = `
+          <button onclick="resetMatchTimer(${m.id})" class="h-11 px-4 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-[13px] font-medium text-ink-muted hover:text-ink inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation" title="Đặt lại đồng hồ về 15:00">
+            ${ICON_RESET}
+            <span>15:00</span>
+          </button>
+        `;
+      }
+
+      // Banner kết quả / cách 2 bàn
+      let outcomeBannerHtml = '';
+      if (res.status === 'completed' && !running) {
+        const winnerTeam = res.homePts > res.awayPts ? home : away;
+        const winPts = Math.max(res.homePts, res.awayPts);
+        const reasonText = res.isMercyRule
+          ? 'Cách biệt 2 bàn — Dừng trận'
+          : res.isPen
+            ? `Thắng luân lưu ${Math.max(res.hp, res.ap)}–${Math.min(res.hp, res.ap)}`
+            : 'Kết quả tạm chốt';
+        outcomeBannerHtml = `
+          <div class="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] px-4 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11.5px] font-medium text-[#047857]">${reasonText}</div>
+              <div class="text-[13.5px] font-bold text-[#065F46] truncate">${winnerTeam.name} thắng (+${winPts}đ)</div>
+            </div>
+            <span class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full bg-white text-[#047857] tabular-nums shrink-0">${res.hs}–${res.as}</span>
+          </div>
+        `;
+      }
+
+      // Khối Luân lưu trong màn hình phóng to
+      let livePenHtml = '';
+      const hasPenInput = m.homePen !== '' || m.awayPen !== '';
+      const isPenPanelOpen = isTiedWithScores && (!running || hasPenInput);
+      if (isTiedWithScores && running && !hasPenInput) {
+        livePenHtml = `
+          <div class="rounded-2xl bg-surface-subtle border border-hairline px-4 py-3 flex items-center justify-between gap-2">
+            <span class="text-[12.5px] text-ink-muted">Đang hòa ${hsVal}–${asVal} · Hết giờ đá luân lưu</span>
+            <button onclick="openPenaltiesInLive(${m.id})" class="text-[12px] font-semibold px-3 py-1.5 rounded-full bg-white border border-hairline-strong text-ink hover:bg-surface-pill shrink-0 cursor-pointer touch-manipulation">
+              Đá pen ngay
+            </button>
+          </div>
+        `;
+      } else if (isPenPanelOpen) {
+        const hpVal = parseScore(m.homePen);
+        const apVal = parseScore(m.awayPen);
+        const dispHP = hpVal === null ? 0 : hpVal;
+        const dispAP = apVal === null ? 0 : apVal;
+        const needsDecider = hpVal === null || apVal === null || hpVal === apVal;
+
+        livePenHtml = `
+          <div class="rounded-3xl bg-surface-subtle border border-hairline p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[13px] font-bold text-ink">Luân lưu (3 quả)</span>
+              <span class="text-[11.5px] text-ink-muted">Thắng +2đ · Thua +1đ</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white rounded-2xl border border-hairline p-2.5 flex flex-col items-center gap-2">
+                <span class="text-[12px] font-semibold text-ink-muted truncate max-w-full">${home.name}</span>
+                <span class="text-[30px] leading-none font-bold tabular-nums text-ink">${dispHP}</span>
+                <button onclick="liveAdjustPen(${m.id}, 'homePen', 1)" class="w-full h-11 rounded-xl bg-ink hover:bg-ink-soft active:scale-[0.97] text-white text-[15px] font-bold transition cursor-pointer touch-manipulation">+1 Pen</button>
+                <button onclick="liveAdjustPen(${m.id}, 'homePen', -1)" class="w-full h-7 rounded-full bg-surface-pill hover:bg-surface-hover text-ink-muted text-[12px] font-medium transition cursor-pointer touch-manipulation">−1</button>
+              </div>
+              <div class="bg-white rounded-2xl border border-hairline p-2.5 flex flex-col items-center gap-2">
+                <span class="text-[12px] font-semibold text-ink-muted truncate max-w-full">${away.name}</span>
+                <span class="text-[30px] leading-none font-bold tabular-nums text-ink">${dispAP}</span>
+                <button onclick="liveAdjustPen(${m.id}, 'awayPen', 1)" class="w-full h-11 rounded-xl bg-ink hover:bg-ink-soft active:scale-[0.97] text-white text-[15px] font-bold transition cursor-pointer touch-manipulation">+1 Pen</button>
+                <button onclick="liveAdjustPen(${m.id}, 'awayPen', -1)" class="w-full h-7 rounded-full bg-surface-pill hover:bg-surface-hover text-ink-muted text-[12px] font-medium transition cursor-pointer touch-manipulation">−1</button>
+              </div>
+            </div>
+            ${
+              needsDecider
+                ? `<p class="text-[11.5px] text-[#B45309] font-medium text-center">Bấm +1 Pen để phân định thắng bại</p>`
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      // Highlight đội đang dẫn bàn
+      const homeLeading = hsVal !== null && asVal !== null && hsVal > asVal;
+      const awayLeading = hsVal !== null && asVal !== null && asVal > hsVal;
+
+      const homePtsPill = res.status === 'completed'
+        ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${res.homePts >= 2 ? 'bg-[#ECFDF5] text-[#047857]' : res.homePts === 1 ? 'bg-[#FFFBEB] text-[#B45309]' : 'bg-surface-pill text-ink-faint'} tabular-nums">+${res.homePts}đ</span>`
+        : `<span class="text-[11px] text-transparent select-none">+0đ</span>`;
+      const awayPtsPill = res.status === 'completed'
+        ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${res.awayPts >= 2 ? 'bg-[#ECFDF5] text-[#047857]' : res.awayPts === 1 ? 'bg-[#FFFBEB] text-[#B45309]' : 'bg-surface-pill text-ink-faint'} tabular-nums">+${res.awayPts}đ</span>`
+        : `<span class="text-[11px] text-transparent select-none">+0đ</span>`;
+
+      const canGoNext = m.id < 6 && !running && (res.status === 'completed' || rotationState.active);
+      const rightFooterBtn = canGoNext
+        ? `<button onclick="switchToNextMatch(${m.id + 1})" class="flex-1 h-12 rounded-full bg-ink hover:bg-ink-soft text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer touch-manipulation"><span>Sang Trận ${m.id + 1}</span><span>→</span></button>`
+        : `<button onclick="closeLiveMatch()" class="flex-1 h-12 rounded-full bg-ink hover:bg-ink-soft text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer touch-manipulation"><span>Xong & quay lại</span></button>`;
+
+      const leftFooterBtn = rotationState.active
+        ? `<button onclick="startRotationTimer()" class="flex-1 h-12 rounded-full bg-surface-pill hover:bg-surface-hover text-ink text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer touch-manipulation">${ICON_RESET}<span>Đếm lại 30s</span></button>`
+        : `<button onclick="startRotationTimer()" class="flex-1 h-12 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer touch-manipulation">${ICON_CLOCK}<span>Xoay tua 30s</span></button>`;
+
+      const clockSizeCls = isPenPanelOpen ? 'text-[44px] sm:text-[54px]' : 'text-[66px] sm:text-[78px]';
+      const scoreNumCls = isPenPanelOpen ? 'text-[38px] sm:text-[44px]' : 'text-[58px] sm:text-[64px] py-1';
+      const scorePlusCls = isPenPanelOpen ? 'h-11 rounded-xl text-[18px]' : 'h-[68px] sm:h-[74px] rounded-2xl text-[24px]';
+      const scoreMinusCls = isPenPanelOpen ? 'h-8 text-[12px]' : 'h-10 text-[13px]';
+      const teamCardPad = isPenPanelOpen ? 'p-3 gap-2' : 'p-3.5 sm:p-4 gap-3';
+
+      const shell = document.getElementById('live-match-shell');
+      shell.innerHTML = `
+        <!-- Thanh trên cùng -->
+        <div class="px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 border-b border-hairline flex items-center justify-between gap-2 shrink-0 bg-white">
+          <button onclick="closeLiveMatch()" class="h-10 pl-2.5 pr-3.5 rounded-full bg-surface-pill hover:bg-surface-hover text-ink text-[13px] font-semibold inline-flex items-center gap-1 active:scale-[0.97] transition cursor-pointer touch-manipulation">
+            ${ICON_BACK}
+            <span>Thu gọn</span>
+          </button>
+
+          <div class="text-center min-w-0">
+            <div class="text-[14px] font-bold text-ink tracking-[-0.015em]">Trận ${m.id} · Lượt ${m.leg === 1 ? 'đi' : 'về'}</div>
+            <div class="text-[11.5px] text-ink-muted inline-flex items-center justify-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full ${ref.dotClass}"></span>
+              <span>TT: ${ref.name}</span>
+            </div>
+          </div>
+
+          <button onclick="toggleSound()" class="w-10 h-10 rounded-full bg-surface-pill hover:bg-surface-hover text-ink-soft hover:text-ink inline-flex items-center justify-center transition cursor-pointer touch-manipulation" aria-label="Bật hoặc tắt tiếng còi">
+            ${soundEnabled ? ICON_SOUND_ON : ICON_SOUND_OFF}
+          </button>
+        </div>
+
+        <!-- Vùng nội dung chính cuộn mượt trên màn hình nhỏ -->
+        <div class="flex-1 overflow-y-auto px-4 ${isPenPanelOpen ? 'py-3 gap-3' : 'py-5 gap-5'} flex flex-col justify-between">
+          <!-- Khu đồng hồ trung tâm -->
+          <div class="flex flex-col items-center text-center ${isPenPanelOpen ? 'gap-2' : 'gap-3 pt-1'}">
+            <div>${statusPillHtml}</div>
+            <div id="live-timer-display" data-compact="${isPenPanelOpen ? '1' : '0'}" class="${clockSizeCls} leading-none font-bold tracking-[-0.045em] tabular-nums ${clockColorCls}">
+              ${clockText}
+            </div>
+            <div class="flex items-center justify-center gap-2 pt-0.5">
+              ${primaryTimerBtnHtml}
+              ${secondaryTimerBtnHtml}
+            </div>
+          </div>
+
+          <!-- Khu tỉ số to tối ưu thao tác ngón cái -->
+          <div class="${isPenPanelOpen ? 'space-y-2.5' : 'space-y-3.5'} my-auto">
+            ${outcomeBannerHtml}
+
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Thẻ đội nhà -->
+              <div class="rounded-3xl border ${homeLeading ? 'border-ink bg-white' : 'border-hairline bg-[#FAFAFA]'} ${teamCardPad} flex flex-col items-center transition-colors">
+                <div class="flex flex-col items-center gap-1 text-center">
+                  ${isPenPanelOpen ? home.svg : home.svgLg}
+                  <div class="text-[15px] sm:text-[16px] font-bold text-ink leading-tight">${home.name}</div>
+                  ${isPenPanelOpen ? '' : homePtsPill}
+                </div>
+
+                <div class="${scoreNumCls} leading-none font-bold tabular-nums tracking-[-0.04em] ${hsVal === null ? 'text-ink-faint' : 'text-ink'}">
+                  ${displayHomeScore}
+                </div>
+
+                <div class="w-full space-y-1.5">
+                  <button
+                    onclick="liveAdjustScore(${m.id}, 'homeScore', 1)"
+                    class="w-full ${scorePlusCls} ${home.btnClass} text-white font-bold tracking-tight inline-flex items-center justify-center active:scale-[0.96] transition-transform cursor-pointer touch-manipulation shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+                    aria-label="Cộng 1 bàn cho ${home.name}"
+                  >
+                    +1
+                  </button>
+                  <button
+                    onclick="liveAdjustScore(${m.id}, 'homeScore', -1)"
+                    class="w-full ${scoreMinusCls} rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-muted font-semibold inline-flex items-center justify-center active:scale-[0.97] transition cursor-pointer touch-manipulation ${displayHomeScore === 0 ? 'opacity-45' : ''}"
+                    aria-label="Trừ 1 bàn của ${home.name}"
+                  >
+                    −1
+                  </button>
+                </div>
+              </div>
+
+              <!-- Thẻ đội khách -->
+              <div class="rounded-3xl border ${awayLeading ? 'border-ink bg-white' : 'border-hairline bg-[#FAFAFA]'} ${teamCardPad} flex flex-col items-center transition-colors">
+                <div class="flex flex-col items-center gap-1 text-center">
+                  ${isPenPanelOpen ? away.svg : away.svgLg}
+                  <div class="text-[15px] sm:text-[16px] font-bold text-ink leading-tight">${away.name}</div>
+                  ${isPenPanelOpen ? '' : awayPtsPill}
+                </div>
+
+                <div class="${scoreNumCls} leading-none font-bold tabular-nums tracking-[-0.04em] ${asVal === null ? 'text-ink-faint' : 'text-ink'}">
+                  ${displayAwayScore}
+                </div>
+
+                <div class="w-full space-y-1.5">
+                  <button
+                    onclick="liveAdjustScore(${m.id}, 'awayScore', 1)"
+                    class="w-full ${scorePlusCls} ${away.btnClass} text-white font-bold tracking-tight inline-flex items-center justify-center active:scale-[0.96] transition-transform cursor-pointer touch-manipulation shadow-[0_2px_8px_rgba(0,0,0,0.08)]"
+                    aria-label="Cộng 1 bàn cho ${away.name}"
+                  >
+                    +1
+                  </button>
+                  <button
+                    onclick="liveAdjustScore(${m.id}, 'awayScore', -1)"
+                    class="w-full ${scoreMinusCls} rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-muted font-semibold inline-flex items-center justify-center active:scale-[0.97] transition cursor-pointer touch-manipulation ${displayAwayScore === 0 ? 'opacity-45' : ''}"
+                    aria-label="Trừ 1 bàn của ${away.name}"
+                  >
+                    −1
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${livePenHtml}
+          </div>
+        </div>
+
+        <!-- Thanh nút hành động cố định dưới đáy -->
+        <div class="px-4 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] border-t border-hairline bg-white flex items-center gap-2.5 shrink-0">
+          ${leftFooterBtn}
+          ${rightFooterBtn}
+        </div>
+      `;
     }
 
     function renderSettlement(sorted, completedCount) {
@@ -1104,11 +1883,30 @@
       renderStandings(sorted, completedCount, h2hExplanation);
       renderMatches();
       renderSettlement(sorted, completedCount);
+      if (activeLiveMatchId !== null) {
+        renderLiveMatch();
+      }
+      updateFloatingLiveBar();
     }
 
     // =========================================================================
-    // 5. XỬ LÝ TƯƠNG TÁC NHẬP TỈ SỐ & TIỀN SÂN
+    // 7. XỬ LÝ TƯƠNG TÁC NHẬP TỈ SỐ & TIỀN SÂN
     // =========================================================================
+    function checkMercyRuleAutoStop(match) {
+      if (!isMatchRunning(match)) return;
+      const hs = parseScore(match.homeScore);
+      const as = parseScore(match.awayScore);
+      if (hs !== null && as !== null && Math.abs(hs - as) >= 2) {
+        match.remainingSeconds = getMatchRemaining(match);
+        match.timerEndTime = null;
+        ensureTickerRunning();
+        playWhistleSound();
+        vibrate([120, 70, 160]);
+        const winner = hs > as ? TEAMS[match.home].name : TEAMS[match.away].name;
+        showToast(`Cách 2 bàn! ${winner} thắng Trận ${match.id}`);
+      }
+    }
+
     function updateScore(matchId, field, value) {
       const match = state.matches.find((m) => m.id === matchId);
       if (!match) return;
@@ -1127,6 +1925,7 @@
           match.homePen = '';
           match.awayPen = '';
         }
+        checkMercyRuleAutoStop(match);
       }
 
       saveState();
@@ -1141,6 +1940,54 @@
       updateScore(matchId, field, String(next));
     }
 
+    function liveAdjustScore(matchId, field, delta) {
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      const otherField = field === 'homeScore' ? 'awayScore' : 'homeScore';
+      const current = parseScore(match[field]);
+
+      if (delta < 0 && (current === null || current === 0)) {
+        return;
+      }
+
+      vibrate(25);
+
+      // Khi trận chưa có bàn nào và bấm +1 -> tự đặt đội còn lại là 0 để tính điểm ngay
+      if (delta > 0 && parseScore(match[otherField]) === null) {
+        match[otherField] = '0';
+      }
+
+      const next = current === null ? (delta > 0 ? 1 : 0) : Math.max(0, current + delta);
+      updateScore(matchId, field, String(next));
+    }
+
+    function liveAdjustPen(matchId, field, delta) {
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      const otherField = field === 'homePen' ? 'awayPen' : 'homePen';
+      const current = parseScore(match[field]);
+
+      if (delta < 0 && (current === null || current === 0)) {
+        return;
+      }
+
+      vibrate(25);
+
+      if (delta > 0 && parseScore(match[otherField]) === null) {
+        match[otherField] = '0';
+      }
+
+      const next = current === null ? (delta > 0 ? 1 : 0) : Math.max(0, current + delta);
+      updateScore(matchId, field, String(next));
+    }
+
+    function openPenaltiesInLive(matchId) {
+      pauseMatchTimer(matchId);
+      renderLiveMatch();
+    }
+
     function clearMatch(matchId) {
       const match = state.matches.find((m) => m.id === matchId);
       if (!match) return;
@@ -1148,7 +1995,10 @@
       match.awayScore = '';
       match.homePen = '';
       match.awayPen = '';
+      match.remainingSeconds = MATCH_DURATION_SECONDS;
+      match.timerEndTime = null;
       saveState();
+      ensureTickerRunning();
       renderAll();
     }
 
@@ -1163,133 +2013,7 @@
     }
 
     // =========================================================================
-    // 6. ĐỒNG HỒ BẤM GIỜ TRỌNG TÀI + ÂM THANH CÒI (WEB AUDIO API)
-    // =========================================================================
-    let timerSeconds = 900;
-    let timerInterval = null;
-    let timerMode = 'match';
-    let soundEnabled = true;
-
-    const PLAY_ICON = `<svg class="w-3 h-3 fill-current" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
-    const PAUSE_ICON = `<svg class="w-3 h-3 fill-current" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
-    const SOUND_ON_ICON = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
-    const SOUND_OFF_ICON = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-
-    function updatePresetButtons() {
-      const btnMatch = document.getElementById('btn-preset-match');
-      const btnRotate = document.getElementById('btn-preset-rotate');
-      const activeCls = 'px-2.5 py-1 rounded-full text-[12px] font-medium tabular-nums transition cursor-pointer bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]';
-      const idleCls = 'px-2.5 py-1 rounded-full text-[12px] font-medium tabular-nums transition cursor-pointer text-ink-muted hover:text-ink';
-      btnMatch.className = timerMode === 'match' ? activeCls : idleCls;
-      btnRotate.className = timerMode === 'rotate' ? activeCls : idleCls;
-    }
-
-    function updateTimerUI() {
-      const mins = Math.floor(timerSeconds / 60);
-      const secs = timerSeconds % 60;
-      const display = document.getElementById('timer-display');
-      const dot = document.getElementById('timer-status-dot');
-      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-      if (timerSeconds === 0) {
-        display.className = 'text-[19px] sm:text-[21px] font-bold tracking-[-0.03em] tabular-nums text-[#DC2626] min-w-[64px] animate-pulse';
-        dot.className = 'w-2 h-2 rounded-full bg-[#DC2626] shrink-0 animate-pulse';
-      } else if (timerSeconds <= 30 && timerInterval) {
-        display.className = 'text-[19px] sm:text-[21px] font-bold tracking-[-0.03em] tabular-nums text-[#B45309] min-w-[64px]';
-        dot.className = 'w-2 h-2 rounded-full bg-[#F59E0B] shrink-0 animate-pulse';
-      } else if (timerInterval) {
-        display.className = 'text-[19px] sm:text-[21px] font-bold tracking-[-0.03em] tabular-nums text-ink min-w-[64px]';
-        dot.className = 'w-2 h-2 rounded-full bg-[#10B981] shrink-0 animate-pulse';
-      } else {
-        display.className = 'text-[19px] sm:text-[21px] font-bold tracking-[-0.03em] tabular-nums text-ink min-w-[64px]';
-        dot.className = 'w-2 h-2 rounded-full bg-[#C4C4C4] shrink-0';
-      }
-    }
-
-    function playWhistleSound() {
-      if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [0, 0.25, 0.5].forEach((offset) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(1400, now + offset);
-          gain.gain.setValueAtTime(0.25, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.2);
-        });
-      } catch (e) {
-        console.warn('Không phát được âm thanh:', e);
-      }
-    }
-
-    function setTimerButton(running, label) {
-      const btn = document.getElementById('btn-timer-toggle');
-      if (running) {
-        btn.innerHTML = `${PAUSE_ICON}<span>Tạm dừng</span>`;
-        btn.className = 'h-8 px-3.5 rounded-full bg-surface-pill hover:bg-surface-hover text-ink text-[12px] font-medium transition inline-flex items-center gap-1.5 cursor-pointer border border-hairline-strong';
-      } else {
-        btn.innerHTML = `${PLAY_ICON}<span>${label}</span>`;
-        btn.className = 'h-8 px-3.5 rounded-full bg-ink hover:bg-ink-soft text-white text-[12px] font-medium transition inline-flex items-center gap-1.5 cursor-pointer';
-      }
-    }
-
-    function toggleTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        setTimerButton(false, 'Tiếp tục');
-        updateTimerUI();
-      } else {
-        if (timerSeconds <= 0) {
-          timerSeconds = timerMode === 'rotate' ? 30 : 900;
-        }
-        setTimerButton(true);
-        timerInterval = setInterval(() => {
-          if (timerSeconds > 0) {
-            timerSeconds--;
-            updateTimerUI();
-            if (timerSeconds === 0) {
-              clearInterval(timerInterval);
-              timerInterval = null;
-              setTimerButton(false, 'Bắt đầu');
-              playWhistleSound();
-              showToast('Hết giờ! Thổi còi kết thúc.');
-            }
-          }
-        }, 1000);
-        updateTimerUI();
-      }
-    }
-
-    function resetTimer(seconds, label, mode) {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      timerSeconds = seconds;
-      if (mode) timerMode = mode;
-      document.getElementById('timer-mode-label').textContent = label;
-      setTimerButton(false, 'Bắt đầu');
-      updatePresetButtons();
-      updateTimerUI();
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('btn-sound-toggle');
-      btn.innerHTML = soundEnabled ? SOUND_ON_ICON : SOUND_OFF_ICON;
-      showToast(soundEnabled ? 'Đã bật âm thanh còi' : 'Đã tắt âm thanh còi');
-    }
-
-    // =========================================================================
-    // 7. MODAL & TOAST
+    // 8. MODAL & TOAST
     // =========================================================================
     let toastTimeout = null;
     function showToast(msg) {
@@ -1329,14 +2053,17 @@
     }
 
     function confirmResetTournament() {
-      state.matches = SCHEDULE_TEMPLATE.map((m) => ({
-        ...m,
-        homeScore: '',
-        awayScore: '',
-        homePen: '',
-        awayPen: '',
-      }));
+      state.matches = SCHEDULE_TEMPLATE.map(createEmptyMatch);
+      rotationState = {
+        active: false,
+        remainingSeconds: ROTATE_DURATION_SECONDS,
+        endTime: null,
+      };
+      if (activeLiveMatchId !== null) {
+        closeLiveMatch();
+      }
       saveState();
+      ensureTickerRunning();
       renderAll();
       closeResetModal();
       showToast('Đã đặt lại toàn bộ giải đấu');
@@ -1355,19 +2082,28 @@
       if (e.key === 'Escape') {
         closeRulesModal();
         closeResetModal();
+        if (activeLiveMatchId !== null) {
+          closeLiveMatch();
+        }
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        tickTimers();
+        syncWakeLock();
       }
     });
 
     // =========================================================================
-    // 8. KHỞI TẠO ỨNG DỤNG
+    // 9. KHỞI TẠO ỨNG DỤNG
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       if (state.pitchFee > 0) {
         document.getElementById('pitch-fee-input').value = state.pitchFee.toLocaleString('vi-VN');
       }
-      updatePresetButtons();
-      updateTimerUI();
+      ensureTickerRunning();
       renderAll();
     });
   </script>
