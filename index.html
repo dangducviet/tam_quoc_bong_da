@@ -144,6 +144,10 @@
             <span id="header-progress-badge" class="hidden sm:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-pill text-ink-muted tabular-nums shrink-0">
               0/6 trận
             </span>
+            <span id="sync-status-badge" class="hidden items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] shrink-0" title="Trạng thái đồng bộ thời gian thực">
+              <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+              <span id="sync-status-text">Live</span>
+            </span>
           </div>
           <p class="text-[11px] sm:text-[12px] text-ink-muted truncate">Tào Ngụy · Đông Ngô · Thục Hán</p>
         </div>
@@ -483,6 +487,25 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     // =========================================================================
+    // 0. CẤU HÌNH ĐỒNG BỘ REALTIME GIỮA MỌI THIẾT BỊ (FIREBASE REALTIME DB)
+    // =========================================================================
+    // Dán Database URL từ Firebase Console (miễn phí) vào dòng dưới để mọi điện thoại
+    // và máy tính mở cùng 1 link tự động đồng bộ tỉ số, đồng hồ & tiền sân realtime.
+    // Ví dụ: 'https://tam-quoc-bong-da-default-rtdb.asia-southeast1.firebasedatabase.app'
+    const FIREBASE_DATABASE_URL = '';
+
+    // Mã phòng (mặc định 'chinh', có thể tạo buổi đá riêng qua link ?phong=ngay-04-12)
+    const ROOM_ID = (() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get('phong') || params.get('room') || 'chinh').trim();
+        return raw.replace(/[^a-zA-Z0-9_-]/g, '') || 'chinh';
+      } catch (_) {
+        return 'chinh';
+      }
+    })();
+
+    // =========================================================================
     // 1. CẤU HÌNH ĐỘI BÓNG & BIỂU TRƯNG SQUIRCLE TỐI GIẢN
     // =========================================================================
     const MATCH_DURATION_SECONDS = 900; // 15 phút
@@ -577,7 +600,19 @@
     let state = {
       matches: SCHEDULE_TEMPLATE.map(createEmptyMatch),
       pitchFee: 0,
+      updatedAt: 0,
     };
+
+    // Trạng thái đồng bộ Cloud (Firebase Realtime Database)
+    const CLIENT_ID = `c_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
+    let serverTimeOffset = 0;
+    let cloudDbRef = null;
+    let cloudPushTimer = null;
+    let lastAppliedUpdatedAt = 0;
+
+    function getServerNow() {
+      return Date.now() + serverTimeOffset;
+    }
 
     // Trạng thái màn hình phóng to & đồng hồ xoay tua 30s
     let activeLiveMatchId = null;
@@ -590,66 +625,232 @@
     let tickerInterval = null;
     let wakeLockSentinel = null;
 
+    function applyParsedState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return false;
+      const now = getServerNow();
+
+      if (Array.isArray(parsed.matches) && parsed.matches.length === 6) {
+        state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => {
+          const saved = parsed.matches[idx] || {};
+          let rem = typeof saved.remainingSeconds === 'number' && !isNaN(saved.remainingSeconds)
+            ? Math.max(0, Math.min(MATCH_DURATION_SECONDS, saved.remainingSeconds))
+            : MATCH_DURATION_SECONDS;
+          let endTime = typeof saved.timerEndTime === 'number' ? saved.timerEndTime : null;
+
+          if (endTime !== null) {
+            const left = Math.ceil((endTime - now) / 1000);
+            if (left <= 0) {
+              rem = 0;
+              endTime = null;
+            } else {
+              rem = left;
+            }
+          }
+
+          return {
+            ...tpl,
+            homeScore: saved.homeScore ?? '',
+            awayScore: saved.awayScore ?? '',
+            homePen: saved.homePen ?? '',
+            awayPen: saved.awayPen ?? '',
+            remainingSeconds: rem,
+            timerEndTime: endTime,
+          };
+        });
+      }
+
+      if (typeof parsed.pitchFee === 'number' && !isNaN(parsed.pitchFee)) {
+        state.pitchFee = parsed.pitchFee;
+      }
+      if (typeof parsed.updatedAt === 'number' && !isNaN(parsed.updatedAt)) {
+        state.updatedAt = parsed.updatedAt;
+      }
+      return true;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.matches) && parsed.matches.length === 6) {
-          const now = Date.now();
-          state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => {
-            const saved = parsed.matches[idx] || {};
-            let rem = typeof saved.remainingSeconds === 'number' && !isNaN(saved.remainingSeconds)
-              ? Math.max(0, Math.min(MATCH_DURATION_SECONDS, saved.remainingSeconds))
-              : MATCH_DURATION_SECONDS;
-            let endTime = typeof saved.timerEndTime === 'number' ? saved.timerEndTime : null;
-
-            if (endTime !== null) {
-              const left = Math.ceil((endTime - now) / 1000);
-              if (left <= 0) {
-                rem = 0;
-                endTime = null;
-              } else {
-                rem = left;
-              }
-            }
-
-            return {
-              ...tpl,
-              homeScore: saved.homeScore ?? '',
-              awayScore: saved.awayScore ?? '',
-              homePen: saved.homePen ?? '',
-              awayPen: saved.awayPen ?? '',
-              remainingSeconds: rem,
-              timerEndTime: endTime,
-            };
-          });
-        }
-        if (typeof parsed.pitchFee === 'number' && !isNaN(parsed.pitchFee)) {
-          state.pitchFee = parsed.pitchFee;
-        }
+        applyParsedState(parsed);
+        lastAppliedUpdatedAt = state.updatedAt || 0;
       } catch (err) {
         console.error('Lỗi đọc localStorage:', err);
       }
     }
 
-    function saveState() {
+    function hasAnyTournamentData(s) {
+      if (s.pitchFee > 0) return true;
+      return s.matches.some(
+        (m) =>
+          m.homeScore !== '' ||
+          m.awayScore !== '' ||
+          m.homePen !== '' ||
+          m.awayPen !== '' ||
+          m.remainingSeconds !== MATCH_DURATION_SECONDS ||
+          m.timerEndTime !== null
+      );
+    }
+
+    function pushStateToCloud(immediate = true) {
+      if (!cloudDbRef) return;
+      const send = () => {
+        const payload = {
+          matches: state.matches.map((m) => ({
+            id: m.id,
+            homeScore: m.homeScore,
+            awayScore: m.awayScore,
+            homePen: m.homePen,
+            awayPen: m.awayPen,
+            remainingSeconds: m.remainingSeconds,
+            timerEndTime: m.timerEndTime,
+          })),
+          pitchFee: state.pitchFee,
+          updatedAt: state.updatedAt,
+          clientId: CLIENT_ID,
+        };
+        cloudDbRef.set(payload).catch((err) => {
+          console.error('Lỗi đồng bộ Firebase:', err);
+        });
+      };
+
+      clearTimeout(cloudPushTimer);
+      if (immediate) {
+        send();
+      } else {
+        cloudPushTimer = setTimeout(send, 180);
+      }
+    }
+
+    function saveState(options = {}) {
+      const { skipCloud = false, immediate = true } = options;
+      state.updatedAt = getServerNow();
+      lastAppliedUpdatedAt = state.updatedAt;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.error('Lỗi lưu localStorage:', err);
       }
+      if (!skipCloud) {
+        pushStateToCloud(immediate);
+      }
+    }
+
+    function setSyncBadge(status) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!badge) return;
+
+      if (status === 'hidden') {
+        badge.classList.add('hidden');
+        badge.classList.remove('inline-flex');
+        return;
+      }
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+
+      if (status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#10B981]';
+        text.textContent = 'Live';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse';
+        text.textContent = 'Đang nối';
+      }
+    }
+
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function initCloudSync() {
+      const dbUrl = (FIREBASE_DATABASE_URL || '').trim().replace(/\/+$/, '');
+      if (!dbUrl) return;
+
+      setSyncBadge('connecting');
+      try {
+        await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+        await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
+
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp({ databaseURL: dbUrl });
+        }
+        const db = window.firebase.database();
+
+        db.ref('.info/serverTimeOffset').on('value', (snap) => {
+          const offset = snap.val();
+          if (typeof offset === 'number' && !isNaN(offset)) {
+            serverTimeOffset = offset;
+          }
+        });
+
+        db.ref('.info/connected').on('value', (snap) => {
+          setSyncBadge(snap.val() === true ? 'connected' : 'connecting');
+        });
+
+        cloudDbRef = db.ref(`tournaments/${ROOM_ID}`);
+        cloudDbRef.on('value', (snap) => {
+          const remote = snap.val();
+          if (!remote) {
+            if (hasAnyTournamentData(state)) {
+              pushStateToCloud(true);
+            }
+            return;
+          }
+
+          if (remote.clientId === CLIENT_ID && remote.updatedAt === lastAppliedUpdatedAt) {
+            return;
+          }
+
+          applyParsedState(remote);
+          lastAppliedUpdatedAt = remote.updatedAt || getServerNow();
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {}
+
+          const feeInput = document.getElementById('pitch-fee-input');
+          if (feeInput && document.activeElement !== feeInput) {
+            feeInput.value = state.pitchFee > 0 ? state.pitchFee.toLocaleString('vi-VN') : '';
+          }
+
+          ensureTickerRunning();
+          renderAll();
+        });
+      } catch (err) {
+        console.error('Không thể khởi tạo đồng bộ Firebase:', err);
+        setSyncBadge('hidden');
+      }
     }
 
     function getMatchRemaining(m) {
       if (m.timerEndTime !== null) {
-        return Math.max(0, Math.ceil((m.timerEndTime - Date.now()) / 1000));
+        return Math.max(0, Math.ceil((m.timerEndTime - getServerNow()) / 1000));
       }
       return typeof m.remainingSeconds === 'number' ? m.remainingSeconds : MATCH_DURATION_SECONDS;
     }
 
+    function getMatchElapsed(m) {
+      return Math.max(0, MATCH_DURATION_SECONDS - getMatchRemaining(m));
+    }
+
     function isMatchRunning(m) {
       return m.timerEndTime !== null;
+    }
+
+    function isMatchFinished(m, res) {
+      if (isMatchRunning(m)) return false;
+      if (res.status !== 'completed') return false;
+      const rem = getMatchRemaining(m);
+      return res.isMercyRule || res.isPen || rem === 0 || rem === MATCH_DURATION_SECONDS;
     }
 
     function getRunningMatch() {
@@ -923,7 +1124,7 @@
       if (m.remainingSeconds <= 0) {
         m.remainingSeconds = MATCH_DURATION_SECONDS;
       }
-      m.timerEndTime = Date.now() + m.remainingSeconds * 1000;
+      m.timerEndTime = getServerNow() + m.remainingSeconds * 1000;
       saveState();
       ensureTickerRunning();
       renderAll();
@@ -1051,8 +1252,9 @@
     }
 
     function updateClockDisplays() {
-      // Cập nhật giờ trên các thẻ trận đấu
+      // Chỉ cập nhật thời gian còn lại cho trận đang thi đấu (không ghi đè thời lượng trận đã kết thúc)
       state.matches.forEach((m) => {
+        if (!isMatchRunning(m)) return;
         const el = document.querySelector(`[data-card-timer="${m.id}"]`);
         if (el) {
           el.textContent = formatClock(getMatchRemaining(m));
@@ -1075,12 +1277,12 @@
               : `${sizeCls} text-[#B45309]`;
           } else {
             const m = state.matches.find((item) => item.id === activeLiveMatchId);
-            if (m) {
+            if (m && isMatchRunning(m)) {
               const rem = getMatchRemaining(m);
               display.textContent = formatClock(rem);
               if (rem === 0) {
                 display.className = `${sizeCls} text-[#DC2626] animate-pulse`;
-              } else if (rem <= 30 && isMatchRunning(m)) {
+              } else if (rem <= 30) {
                 display.className = `${sizeCls} text-[#B45309]`;
               } else {
                 display.className = `${sizeCls} text-ink`;
@@ -1365,38 +1567,62 @@
         `
         : '';
 
-      // Trạng thái nút Bấm giờ dưới mỗi thẻ trận
-      let timerStatusText = '15 phút';
-      let timerDotCls = 'bg-[#D4D4D4]';
+      // Trạng thái thời gian & nút Bấm giờ dưới tỉ số
+      const finished = isMatchFinished(m, res);
+      const elapsed = getMatchElapsed(m);
+
+      let timeInfoHtml = `
+        <span class="w-2 h-2 rounded-full bg-[#D4D4D4] shrink-0"></span>
+        <span class="text-[12.5px] font-medium text-ink-muted">15 phút</span>
+      `;
       let actionBtnLabel = 'Bấm giờ';
       let actionBtnIcon = ICON_PLAY;
       let actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
       let autoStartOnOpen = true;
 
       if (running) {
-        timerStatusText = 'Đang chạy';
-        timerDotCls = 'bg-[#10B981] animate-pulse';
+        timeInfoHtml = `
+          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0"></span>
+          <span data-card-timer="${m.id}" class="text-[14px] font-bold tabular-nums text-ink">${formatClock(rem)}</span>
+          <span class="text-[12px] text-ink-muted">Còn lại</span>
+        `;
         actionBtnLabel = 'Phóng to';
         actionBtnIcon = ICON_EXPAND;
         actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
         autoStartOnOpen = false;
-      } else if (res.status === 'completed') {
-        timerStatusText = rem === 0 ? 'Hết giờ' : 'Đã dừng';
-        timerDotCls = 'bg-[#D4D4D4]';
+      } else if (finished) {
+        if (elapsed > 0) {
+          timeInfoHtml = `
+            <span class="text-ink-muted inline-flex items-center">${ICON_CLOCK}</span>
+            <span class="text-[12px] text-ink-muted">Thời gian:</span>
+            <span class="text-[14px] font-bold tabular-nums text-ink">${formatClock(elapsed)}</span>
+          `;
+        } else {
+          timeInfoHtml = `
+            <span class="w-2 h-2 rounded-full bg-[#10B981] shrink-0"></span>
+            <span class="text-[12.5px] font-medium text-ink-muted">Đã kết thúc</span>
+          `;
+        }
         actionBtnLabel = 'Mở màn hình';
         actionBtnIcon = ICON_EXPAND;
         actionBtnCls = 'bg-white hover:bg-surface-pill text-ink border border-hairline-strong';
         autoStartOnOpen = false;
       } else if (rem === 0) {
-        timerStatusText = 'Hết giờ';
-        timerDotCls = 'bg-[#DC2626]';
+        timeInfoHtml = `
+          <span class="text-ink-muted inline-flex items-center">${ICON_CLOCK}</span>
+          <span class="text-[14px] font-bold tabular-nums text-ink">15:00</span>
+          <span class="text-[12px] text-[#B45309] font-medium">Chờ luân lưu</span>
+        `;
         actionBtnLabel = 'Mở màn hình';
         actionBtnIcon = ICON_EXPAND;
         actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
         autoStartOnOpen = false;
       } else if (rem < MATCH_DURATION_SECONDS) {
-        timerStatusText = 'Tạm dừng';
-        timerDotCls = 'bg-[#F59E0B]';
+        timeInfoHtml = `
+          <span class="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0"></span>
+          <span data-card-timer="${m.id}" class="text-[14px] font-bold tabular-nums text-ink">${formatClock(rem)}</span>
+          <span class="text-[12px] text-ink-muted">Còn lại · Tạm dừng</span>
+        `;
         actionBtnLabel = 'Tiếp tục';
         actionBtnIcon = ICON_PLAY;
         actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
@@ -1481,16 +1707,14 @@
 
           ${penSection}
 
-          <!-- Thanh bấm giờ phóng to cho từng trận -->
+          <!-- Thanh thời gian & bấm giờ phóng to dưới tỉ số -->
           <div class="mt-4 pt-3 border-t border-hairline flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full ${timerDotCls} shrink-0"></span>
-              <span data-card-timer="${m.id}" class="text-[14px] font-bold tabular-nums text-ink">${formatClock(rem)}</span>
-              <span class="text-[12px] text-ink-muted">${timerStatusText}</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${timeInfoHtml}
             </div>
             <button
               onclick="openLiveMatch(${m.id}, ${autoStartOnOpen})"
-              class="h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation ${actionBtnCls}"
+              class="h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation shrink-0 ${actionBtnCls}"
             >
               ${actionBtnIcon}
               <span>${actionBtnLabel}</span>
@@ -1564,22 +1788,35 @@
           </button>
         `;
       } else {
-        if (rem === 0) {
-          clockColorCls = 'text-[#DC2626] animate-pulse';
-        } else if (rem <= 30 && running) {
-          clockColorCls = 'text-[#B45309]';
-        }
+        const finished = isMatchFinished(m, res);
+        const elapsed = getMatchElapsed(m);
 
-        if (running) {
-          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>Đang thi đấu</span>`;
-        } else if (res.isMercyRule) {
-          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]">Dừng trận · Cách 2 bàn</span>`;
-        } else if (rem === 0) {
-          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C]">Hết giờ 15 phút</span>`;
-        } else if (rem < MATCH_DURATION_SECONDS) {
-          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FFFBEB] text-[#B45309]">Tạm dừng</span>`;
+        if (finished) {
+          clockText = elapsed > 0 ? formatClock(elapsed) : '--:--';
+          clockColorCls = elapsed > 0 ? 'text-ink' : 'text-ink-faint';
+          if (res.isMercyRule) {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]">Cách 2 bàn · Thời gian trận</span>`;
+          } else if (res.isPen) {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8]">Luân lưu · Thời gian trận</span>`;
+          } else {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-surface-pill text-ink-soft">Đã kết thúc · Thời gian trận</span>`;
+          }
         } else {
-          statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1 rounded-full bg-surface-pill text-ink-muted">Sẵn sàng · 15 phút</span>`;
+          if (rem === 0) {
+            clockColorCls = 'text-[#DC2626] animate-pulse';
+          } else if (rem <= 30 && running) {
+            clockColorCls = 'text-[#B45309]';
+          }
+
+          if (running) {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>Đang thi đấu · Còn lại</span>`;
+          } else if (rem === 0) {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FEF2F2] text-[#B91C1C]">Hết giờ 15 phút</span>`;
+          } else if (rem < MATCH_DURATION_SECONDS) {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-semibold px-3 py-1 rounded-full bg-[#FFFBEB] text-[#B45309]">Tạm dừng · Còn lại</span>`;
+          } else {
+            statusPillHtml = `<span class="inline-flex items-center gap-1.5 text-[12px] font-medium px-3 py-1 rounded-full bg-surface-pill text-ink-muted">Sẵn sàng · 15 phút</span>`;
+          }
         }
 
         const startLabel = rem === 0 ? 'Đá lại 15:00' : rem < MATCH_DURATION_SECONDS ? 'Tiếp tục' : 'Bắt đầu';
@@ -2007,7 +2244,7 @@
       const num = digits ? parseInt(digits, 10) : 0;
       state.pitchFee = num;
       input.value = num > 0 ? num.toLocaleString('vi-VN') : '';
-      saveState();
+      saveState({ immediate: false });
       const { sorted, completedCount } = calculateStandings();
       renderSettlement(sorted, completedCount);
     }
@@ -2105,6 +2342,7 @@
       }
       ensureTickerRunning();
       renderAll();
+      initCloudSync();
     });
   </script>
 </body>
