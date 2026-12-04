@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chốt Kèo Tam Quốc — Bảng Xếp Hạng & Lịch Thi Đấu</title>
+  <!-- Google Fonts: Be Vietnam Pro & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pitch: {
+              bg: '#141518',
+              card: '#1c1e22',
+              hover: '#24272d',
+              border: '#2e3138',
+              muted: '#9aa0a6',
+            },
+            wei: '#3b82f6',
+            wu: '#ef4444',
+            shu: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Tùy chỉnh thanh cuộn gọn gàng cho Dark Mode */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141518;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #363a44;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b505e;
+    }
+    /* Ẩn mũi tên mặc định của input number */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+    /* Cố định cột Hạng + Đội bóng khi cuộn ngang trên mobile */
+    .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+    .sticky-col-2 {
+      position: sticky;
+      left: 44px;
+      z-index: 15;
+    }
+    /* Hiệu ứng mượt cho modal & toast */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-pitch-bg text-gray-100 font-sans antialiased min-h-screen pb-16 selection:bg-blue-500/30">
+
+  <!-- ==================== HEADER & THANH TIỆN ÍCH ==================== -->
+  <header class="sticky top-0 z-30 bg-pitch-bg/90 backdrop-blur-md border-b border-pitch-border">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Tiêu đề giải đấu -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-500/20 border border-amber-500/30 flex items-center justify-center text-xl shadow-inner">
+          ⚽
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight flex items-center gap-2">
+            CHỐT KÈO TAM QUỐC
+            <span id="header-progress-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pitch-card border border-pitch-border text-pitch-muted">
+              0/6 trận
+            </span>
+          </h1>
+          <p class="text-xs text-pitch-muted">Tào Ngụy • Đông Ngô • Thục Hán</p>
+        </div>
+      </div>
+
+      <!-- Các nút tiện ích nhanh -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-pitch-card hover:bg-pitch-hover border border-pitch-border text-xs sm:text-sm font-semibold text-gray-200 transition flex items-center gap-1.5 cursor-pointer">
+          <span>📜</span> <span>Thể lệ</span>
+        </button>
+        <button onclick="copyZaloSummary()" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs sm:text-sm font-semibold text-white transition flex items-center gap-1.5 shadow-sm shadow-blue-900/40 cursor-pointer">
+          <span>📋</span> <span>Copy Zalo</span>
+        </button>
+        <button onclick="openResetModal()" class="px-3 py-2 rounded-xl bg-pitch-card hover:bg-red-950/50 border border-pitch-border hover:border-red-500/40 text-xs sm:text-sm font-semibold text-red-400 transition flex items-center gap-1.5 cursor-pointer" title="Đặt lại toàn bộ tỉ số">
+          <span>🔄</span> <span class="hidden sm:inline">Đặt lại</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== ĐỒNG HỒ BẤM GIỜ MINI CHO TRỌNG TÀI ==================== -->
+    <div class="border-t border-pitch-border/70 bg-pitch-card/60">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-pitch-muted hidden sm:inline">⏱️ Trọng tài bấm giờ:</span>
+          <div id="timer-display" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wider px-3 py-0.5 rounded-lg bg-pitch-bg border border-pitch-border text-emerald-400 min-w-[92px] text-center">
+            15:00
+          </div>
+          <span id="timer-mode-label" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            Trận 15p
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+            ▶ Bắt đầu
+          </button>
+          <button onclick="resetTimer(900, 'Trận 15p')" class="px-2.5 py-1.5 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-200 text-xs font-semibold transition cursor-pointer">
+            15:00
+          </button>
+          <button onclick="resetTimer(30, 'Xoay tua 30s')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition cursor-pointer">
+            ⚡ 00:30
+          </button>
+          <button id="btn-sound-toggle" onclick="toggleSound()" class="p-1.5 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-300 text-xs transition cursor-pointer" title="Bật/Tắt tiếng còi hết giờ">
+            🔊
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+    <!-- ==================== 1. BẢNG XẾP HẠNG TRỰC TIẾP ==================== -->
+    <section class="bg-pitch-card rounded-2xl border border-pitch-border shadow-xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-pitch-border flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🏆</span>
+          <h2 class="text-base sm:text-lg font-bold text-white">Bảng Xếp Hạng Trực Tiếp</h2>
+        </div>
+        <span class="text-xs text-pitch-muted">Tự động cập nhật • Ưu tiên: Điểm → Hiệu số → Bàn thắng → Đối đầu</span>
+      </div>
+
+      <!-- Khung bảng cuộn ngang mượt trên mobile -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[820px]">
+          <thead>
+            <tr class="border-b border-pitch-border text-[11px] sm:text-xs font-semibold text-pitch-muted bg-pitch-bg/40">
+              <th class="py-3 pl-3 pr-2 w-11 text-center sticky-col-1 bg-[#181a1e]">Hạng</th>
+              <th class="py-3 px-3 min-w-[155px] sticky-col-2 bg-[#181a1e] shadow-[4px_0_8px_-4px_rgba(0,0,0,0.6)]">Đội bóng</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap">Số trận</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap text-emerald-400">Thắng (3đ)</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap text-blue-400">Thắng luân lưu (2đ)</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap text-amber-400">Thua luân lưu (1đ)</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap text-red-400">Thua (0đ)</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap">Bàn thắng</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap">Bàn thua</th>
+              <th class="py-3 px-2.5 text-center whitespace-nowrap">Hiệu số</th>
+              <th class="py-3 px-3 text-center whitespace-nowrap text-white font-bold">Điểm</th>
+              <th class="py-3 px-4 text-center whitespace-nowrap">Phong độ</th>
+            </tr>
+          </thead>
+          <tbody id="standings-body" class="divide-y divide-pitch-border/70 text-sm">
+            <!-- Render bằng JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Ghi chú phân định đối đầu (chỉ hiện khi có 2 đội bằng Điểm, Hiệu số, Bàn thắng) -->
+      <div id="tiebreaker-note" class="hidden px-4 sm:px-5 py-2.5 bg-blue-500/10 border-t border-blue-500/20 text-xs text-blue-300 flex items-center gap-2">
+        <span>ℹ️</span>
+        <span id="tiebreaker-note-text"></span>
+      </div>
+
+      <!-- Chú thích ký hiệu phong độ & màu thứ hạng -->
+      <div class="px-4 sm:px-5 py-3 bg-pitch-bg/40 border-t border-pitch-border flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-pitch-muted">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> Nhất (0% sân)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-orange-500 inline-block"></span> Nhì (40% sân)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span> Bét (60% sân)
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-[10px] font-bold">✓</span> Thắng (3đ)</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full bg-blue-500 text-white inline-flex items-center justify-center text-[9px] font-bold">P</span> Thắng Pen (2đ)</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full bg-amber-500 text-white inline-flex items-center justify-center text-[9px] font-bold">P</span> Thua Pen (1đ)</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full bg-red-500 text-white inline-flex items-center justify-center text-[10px] font-bold">✕</span> Thua (0đ)</span>
+          <span class="flex items-center gap-1"><span class="w-4 h-4 rounded-full border border-gray-500/60 bg-gray-700/40 inline-block"></span> Chưa đá</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LỊCH THI ĐẤU 6 TRẬN (VÒNG TRÒN 2 LƯỢT) ==================== -->
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📅</span>
+          <h2 class="text-base sm:text-lg font-bold text-white">Lịch Thi Đấu & Nhập Tỉ Số (6 Trận)</h2>
+        </div>
+        <span class="text-xs text-pitch-muted">Cách 2 bàn dừng ngay • Hòa đá luân lưu 3 quả</span>
+      </div>
+
+      <!-- Lượt đi & Lượt về -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Cột Lượt Đi -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/25">
+              Lượt đi (Trận 1 – 3)
+            </span>
+          </div>
+          <div id="matches-leg-1" class="space-y-3">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+        <!-- Cột Lượt Về -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 px-1">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400 border border-purple-500/25">
+              Lượt về (Trận 4 – 6)
+            </span>
+          </div>
+          <div id="matches-leg-2" class="space-y-3">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. TIỀN SÂN & HÌNH PHẠT ==================== -->
+    <section class="bg-pitch-card rounded-2xl border border-pitch-border shadow-xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-4 border-b border-pitch-border flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="text-lg">💸</span>
+          <h2 class="text-base sm:text-lg font-bold text-white">Tiền Sân & Hình Phạt</h2>
+          <span id="settlement-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            Tạm tính (Đang thi đấu 0/6 trận)
+          </span>
+        </div>
+
+        <!-- Ô nhập tổng tiền sân -->
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <label for="pitch-fee-input" class="text-xs font-semibold text-pitch-muted whitespace-nowrap">Tổng tiền sân:</label>
+          <div class="relative flex-1 sm:w-44">
+            <input
+              id="pitch-fee-input"
+              type="text"
+              inputmode="numeric"
+              placeholder="VD: 600.000"
+              oninput="handlePitchFeeInput(this)"
+              class="w-full bg-pitch-bg border border-pitch-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl pl-3 pr-10 py-2 text-sm font-bold text-white outline-none transition"
+            />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-pitch-muted">đ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Thẻ Nhất / Nhì / Bét -->
+      <div id="settlement-cards" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Render bằng JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL XEM THỂ LỆ ==================== -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-pitch-card border border-pitch-border rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl animate-fade-in overflow-hidden">
+      <div class="px-5 py-4 border-b border-pitch-border flex items-center justify-between">
+        <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+          🔥 CHỐT KÈO NỘI BỘ 3 ĐỘI
+        </h3>
+        <button onclick="closeRulesModal()" class="w-8 h-8 rounded-lg bg-pitch-bg hover:bg-pitch-hover text-gray-400 hover:text-white flex items-center justify-center transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-gray-200 leading-relaxed">
+        <p class="text-amber-300 font-medium bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
+          Anh em đọc kỹ luật trước khi ra sân, vào trận là xanh chín, cấm cãi cấm bỏ về sớm!
+        </p>
+
+        <div>
+          <h4 class="font-bold text-emerald-400 mb-1.5">⚽ 1. THỂ THỨC THI ĐẤU</h4>
+          <ul class="list-disc pl-5 space-y-1 text-gray-300">
+            <li>Chia 3 đội (Tào Ngụy, Đông Ngô, Thục Hán) đá vòng tròn 2 lượt (tổng <strong>6 trận</strong>).</li>
+            <li>Thời lượng: <strong>15 phút/trận</strong>, hoặc đội nào cách biệt <strong>2 bàn</strong> là <strong>dừng trận ngay lập tức</strong>.</li>
+            <li>Cách tính điểm:
+              <ul class="list-circle pl-4 mt-1 space-y-0.5 text-gray-400">
+                <li>Thắng trong giờ thi đấu (hoặc thắng cách 2 bàn): <strong class="text-emerald-400">3 điểm</strong> (Thua: <strong>0 điểm</strong>).</li>
+                <li>Hết 15 phút hòa: Đá <strong>luân lưu 3 quả</strong> phân thắng bại (Thắng pen: <strong class="text-blue-400">2 điểm</strong>, Thua pen: <strong class="text-amber-400">1 điểm</strong>).</li>
+              </ul>
+            </li>
+            <li>Nếu bằng điểm nhau: Xét <strong>Hiệu số bàn thắng bại</strong> → <strong>Tổng số bàn thắng</strong> → <strong>Đối đầu trực tiếp</strong>.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-amber-400 mb-1.5">🏆 2. TIỀN SÂN & HÌNH PHẠT</h4>
+          <ul class="space-y-1.5 text-gray-300">
+            <li>🥇 <strong>Đội Nhất:</strong> <span class="text-emerald-400 font-bold">0% tiền sân (FREE 100%)</span> + được sút đít đội Nhì + được đội Bét chui háng.</li>
+            <li>🥈 <strong>Đội Nhì:</strong> Đóng <span class="text-orange-400 font-bold">40% tiền sân</span> + chịu phạt bị đội Nhất sút đít.</li>
+            <li>🥉 <strong>Đội Bét:</strong> Đóng <span class="text-red-400 font-bold">60% tiền sân</span> + chịu phạt chui háng đội Nhất.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-blue-400 mb-1.5">📌 3. QUY ĐỊNH CHUNG</h4>
+          <ul class="list-disc pl-5 space-y-1 text-gray-300">
+            <li>Đội ngồi ngoài làm trọng tài, bấm giờ, ghi bảng điểm và nhặt bóng.</li>
+            <li>Hết trận xoay tua vào sân ngay trong <strong>30 giây</strong>, không câu giờ.</li>
+            <li><strong class="text-red-400">Cấm tuyệt đối bỏ về sớm</strong> dưới mọi hình thức.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-pitch-border bg-pitch-bg/50 flex justify-end">
+        <button onclick="closeRulesModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer">
+          Đã rõ, chiến thôi! 👊
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN ĐẶT LẠI ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-pitch-card border border-pitch-border rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-fade-in">
+      <h3 class="text-base font-extrabold text-white mb-2 flex items-center gap-2">
+        ⚠️ Đặt lại toàn bộ giải đấu?
+      </h3>
+      <p class="text-sm text-pitch-muted mb-5">
+        Toàn bộ tỉ số 6 trận đấu và bảng xếp hạng sẽ bị xóa về trạng thái ban đầu. Hành động này không thể hoàn tác.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-sm font-semibold text-gray-300 transition cursor-pointer">
+          Hủy
+        </button>
+        <button onclick="confirmResetTournament()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-bold text-white transition cursor-pointer">
+          Xóa tất cả
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-xl border border-emerald-400/30">
+    <span>✅</span>
+    <span id="toast-message">Đã copy kết quả!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH ĐỘI BÓNG & BIỂU TRƯNG SVG (CRESTS)
+    // =========================================================================
+    const TEAMS = {
+      wei: {
+        id: 'wei',
+        name: 'Tào Ngụy',
+        color: '#3b82f6',
+        bgSoft: 'bg-blue-500/15',
+        borderSoft: 'border-blue-500/30',
+        textClass: 'text-blue-400',
+        svg: `
+          <svg viewBox="0 0 40 44" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradWei" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 2 L36 8 V22 C36 32.5 29 39 20 42 C11 39 4 32.5 4 22 V8 L20 2 Z" fill="url(#gradWei)" stroke="#93c5fd" stroke-width="2"/>
+            <text x="20" y="28" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="serif">魏</text>
+          </svg>
+        `,
+      },
+      wu: {
+        id: 'wu',
+        name: 'Đông Ngô',
+        color: '#ef4444',
+        bgSoft: 'bg-red-500/15',
+        borderSoft: 'border-red-500/30',
+        textClass: 'text-red-400',
+        svg: `
+          <svg viewBox="0 0 40 44" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradWu" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="100%" stop-color="#b91c1c"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 2 L36 8 V22 C36 32.5 29 39 20 42 C11 39 4 32.5 4 22 V8 L20 2 Z" fill="url(#gradWu)" stroke="#fca5a5" stroke-width="2"/>
+            <text x="20" y="28" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="serif">吳</text>
+          </svg>
+        `,
+      },
+      shu: {
+        id: 'shu',
+        name: 'Thục Hán',
+        color: '#10b981',
+        bgSoft: 'bg-emerald-500/15',
+        borderSoft: 'border-emerald-500/30',
+        textClass: 'text-emerald-400',
+        svg: `
+          <svg viewBox="0 0 40 44" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 drop-shadow" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gradShu" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#047857"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 2 L36 8 V22 C36 32.5 29 39 20 42 C11 39 4 32.5 4 22 V8 L20 2 Z" fill="url(#gradShu)" stroke="#6ee7b7" stroke-width="2"/>
+            <text x="20" y="28" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="serif">蜀</text>
+          </svg>
+        `,
+      },
+    };
+
+    // Lịch thi đấu 6 trận tối ưu xoay tua (mỗi đội nghỉ làm trọng tài)
+    const SCHEDULE_TEMPLATE = [
+      { id: 1, leg: 1, home: 'wei', away: 'wu', ref: 'shu' },
+      { id: 2, leg: 1, home: 'shu', away: 'wei', ref: 'wu' },
+      { id: 3, leg: 1, home: 'wu', away: 'shu', ref: 'wei' },
+      { id: 4, leg: 2, home: 'wei', away: 'wu', ref: 'shu' },
+      { id: 5, leg: 2, home: 'shu', away: 'wei', ref: 'wu' },
+      { id: 6, leg: 2, home: 'wu', away: 'shu', ref: 'wei' },
+    ];
+
+    const STORAGE_KEY = 'tam_quoc_football_state_v1';
+
+    // =========================================================================
+    // 2. QUẢN LÝ TRẠNG THÁI (STATE) & LƯU LOCALSTORAGE
+    // =========================================================================
+    let state = {
+      matches: SCHEDULE_TEMPLATE.map((m) => ({
+        ...m,
+        homeScore: '',
+        awayScore: '',
+        homePen: '',
+        awayPen: '',
+      })),
+      pitchFee: 0,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.matches) && parsed.matches.length === 6) {
+          state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => ({
+            ...tpl,
+            homeScore: parsed.matches[idx].homeScore ?? '',
+            awayScore: parsed.matches[idx].awayScore ?? '',
+            homePen: parsed.matches[idx].homePen ?? '',
+            awayPen: parsed.matches[idx].awayPen ?? '',
+          }));
+        }
+        if (typeof parsed.pitchFee === 'number' && !isNaN(parsed.pitchFee)) {
+          state.pitchFee = parsed.pitchFee;
+        }
+      } catch (err) {
+        console.error('Lỗi đọc localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Lỗi lưu localStorage:', err);
+      }
+    }
+
+    // =========================================================================
+    // 3. PHÂN TÍCH KẾT QUẢ TỪNG TRẬN & TÍNH BẢNG XẾP HẠNG
+    // =========================================================================
+    function parseScore(val) {
+      if (val === '' || val === null || val === undefined) return null;
+      const num = parseInt(val, 10);
+      return isNaN(num) || num < 0 ? null : num;
+    }
+
+    /**
+     * Đánh giá trạng thái 1 trận đấu:
+     * - incomplete: chưa nhập đủ tỉ số chính thức
+     * - needsPen: hòa trong giờ nhưng chưa nhập đủ/hợp lệ tỉ số luân lưu
+     * - completed: đã hoàn tất và tính được điểm
+     */
+    function evaluateMatch(m) {
+      const hs = parseScore(m.homeScore);
+      const as = parseScore(m.awayScore);
+      if (hs === null || as === null) {
+        return { status: 'incomplete' };
+      }
+
+      const diff = Math.abs(hs - as);
+      const isMercyRule = diff >= 2;
+
+      if (hs > as) {
+        return {
+          status: 'completed',
+          hs, as,
+          homePts: 3, awayPts: 0,
+          homeType: 'W', awayType: 'L',
+          isMercyRule,
+          isPen: false,
+        };
+      }
+      if (as > hs) {
+        return {
+          status: 'completed',
+          hs, as,
+          homePts: 0, awayPts: 3,
+          homeType: 'L', awayType: 'W',
+          isMercyRule,
+          isPen: false,
+        };
+      }
+
+      // Hòa trong giờ -> xét luân lưu
+      const hp = parseScore(m.homePen);
+      const ap = parseScore(m.awayPen);
+      if (hp === null || ap === null || hp === ap) {
+        return { status: 'needsPen', hs, as, isPen: true };
+      }
+
+      if (hp > ap) {
+        return {
+          status: 'completed',
+          hs, as, hp, ap,
+          homePts: 2, awayPts: 1,
+          homeType: 'PW', awayType: 'PL',
+          isMercyRule: false,
+          isPen: true,
+        };
+      } else {
+        return {
+          status: 'completed',
+          hs, as, hp, ap,
+          homePts: 1, awayPts: 2,
+          homeType: 'PL', awayType: 'PW',
+          isMercyRule: false,
+          isPen: true,
+        };
+      }
+    }
+
+    /**
+     * Tính toán Bảng Xếp Hạng theo đúng luật:
+     * 1. Điểm -> 2. Hiệu số -> 3. Bàn thắng -> 4. Đối đầu trực tiếp (Điểm ĐĐ -> Hiệu số ĐĐ -> Bàn thắng ĐĐ)
+     */
+    function calculateStandings() {
+      const stats = {};
+      Object.keys(TEAMS).forEach((id) => {
+        stats[id] = {
+          id,
+          mp: 0,
+          w: 0,
+          pw: 0,
+          pl: 0,
+          l: 0,
+          gf: 0,
+          ga: 0,
+          gd: 0,
+          pts: 0,
+          form: [], // Danh sách kết quả từng trận của đội (tối đa 4 trận)
+        };
+      });
+
+      let completedCount = 0;
+      const completedMatches = [];
+
+      state.matches.forEach((m) => {
+        const res = evaluateMatch(m);
+        const hStat = stats[m.home];
+        const aStat = stats[m.away];
+
+        if (res.status === 'completed') {
+          completedCount++;
+          completedMatches.push({ match: m, res });
+
+          hStat.mp++;
+          aStat.mp++;
+          hStat.gf += res.hs;
+          hStat.ga += res.as;
+          aStat.gf += res.as;
+          aStat.ga += res.hs;
+          hStat.pts += res.homePts;
+          aStat.pts += res.awayPts;
+
+          if (res.homeType === 'W') { hStat.w++; aStat.l++; }
+          else if (res.homeType === 'L') { hStat.l++; aStat.w++; }
+          else if (res.homeType === 'PW') { hStat.pw++; aStat.pl++; }
+          else if (res.homeType === 'PL') { hStat.pl++; aStat.pw++; }
+
+          const scoreStrHome = res.isPen
+            ? `Trận ${m.id}: ${res.hs}-${res.as} (Pen ${res.hp}-${res.ap}) vs ${TEAMS[m.away].name}`
+            : `Trận ${m.id}: ${res.hs}-${res.as} vs ${TEAMS[m.away].name}`;
+          const scoreStrAway = res.isPen
+            ? `Trận ${m.id}: ${res.as}-${res.hs} (Pen ${res.ap}-${res.hp}) vs ${TEAMS[m.home].name}`
+            : `Trận ${m.id}: ${res.as}-${res.hs} vs ${TEAMS[m.home].name}`;
+
+          hStat.form.push({ type: res.homeType, tooltip: scoreStrHome });
+          aStat.form.push({ type: res.awayType, tooltip: scoreStrAway });
+        } else {
+          hStat.form.push({ type: 'NONE', tooltip: `Trận ${m.id}: Chưa hoàn tất (vs ${TEAMS[m.away].name})` });
+          aStat.form.push({ type: 'NONE', tooltip: `Trận ${m.id}: Chưa hoàn tất (vs ${TEAMS[m.home].name})` });
+        }
+      });
+
+      Object.values(stats).forEach((s) => {
+        s.gd = s.gf - s.ga;
+      });
+
+      // Hàm tính đối đầu trực tiếp giữa 2 đội A và B
+      function getH2H(idA, idB) {
+        let ptsA = 0, ptsB = 0, gfA = 0, gfB = 0;
+        completedMatches.forEach(({ match, res }) => {
+          if (match.home === idA && match.away === idB) {
+            ptsA += res.homePts; ptsB += res.awayPts;
+            gfA += res.hs; gfB += res.as;
+          } else if (match.home === idB && match.away === idA) {
+            ptsB += res.homePts; ptsA += res.awayPts;
+            gfB += res.hs; gfA += res.as;
+          }
+        });
+        return {
+          ptsDiff: ptsA - ptsB,
+          gdDiff: (gfA - gfB) - (gfB - gfA),
+          gfDiff: gfA - gfB,
+        };
+      }
+
+      let h2hExplanation = '';
+
+      const sorted = Object.values(stats).sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (b.gd !== a.gd) return b.gd - a.gd;
+        if (b.gf !== a.gf) return b.gf - a.gf;
+
+        // Xét đối đầu trực tiếp nếu đã có trận hoàn tất
+        if (completedCount > 0) {
+          const h2h = getH2H(a.id, b.id);
+          if (h2h.ptsDiff !== 0) {
+            const winner = h2h.ptsDiff > 0 ? TEAMS[a.id].name : TEAMS[b.id].name;
+            const loser = h2h.ptsDiff > 0 ? TEAMS[b.id].name : TEAMS[a.id].name;
+            h2hExplanation = `${winner} xếp trên ${loser} nhờ hơn thành tích đối đầu trực tiếp (bằng Điểm, Hiệu số & Bàn thắng).`;
+            return h2h.ptsDiff > 0 ? -1 : 1;
+          }
+          if (h2h.gdDiff !== 0) {
+            const winner = h2h.gdDiff > 0 ? TEAMS[a.id].name : TEAMS[b.id].name;
+            const loser = h2h.gdDiff > 0 ? TEAMS[b.id].name : TEAMS[a.id].name;
+            h2hExplanation = `${winner} xếp trên ${loser} nhờ hơn hiệu số đối đầu trực tiếp.`;
+            return h2h.gdDiff > 0 ? -1 : 1;
+          }
+        }
+        return 0;
+      });
+
+      return { sorted, completedCount, h2hExplanation };
+    }
+
+    // =========================================================================
+    // 4. RENDER GIAO DIỆN (BẢNG XẾP HẠNG, LỊCH THI ĐẤU, TIỀN SÂN)
+    // =========================================================================
+    function formatVND(amount) {
+      return Math.round(amount).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function renderFormIcon(item) {
+      const base = 'w-5 h-5 sm:w-6 sm:h-6 rounded-full inline-flex items-center justify-center text-[10px] sm:text-xs font-extrabold cursor-help transition hover:scale-110';
+      if (item.type === 'W') {
+        return `<span class="${base} bg-emerald-500 text-white" title="${item.tooltip}">✓</span>`;
+      }
+      if (item.type === 'PW') {
+        return `<span class="${base} bg-blue-500 text-white" title="${item.tooltip} (Thắng luân lưu)">P</span>`;
+      }
+      if (item.type === 'PL') {
+        return `<span class="${base} bg-amber-500 text-white" title="${item.tooltip} (Thua luân lưu)">P</span>`;
+      }
+      if (item.type === 'L') {
+        return `<span class="${base} bg-red-500 text-white" title="${item.tooltip}">✕</span>`;
+      }
+      return `<span class="${base} border border-gray-600 bg-gray-800/60 text-gray-500" title="${item.tooltip}">•</span>`;
+    }
+
+    function renderStandings(sorted, completedCount, h2hExplanation) {
+      const tbody = document.getElementById('standings-body');
+      const rankBorders = ['border-l-amber-400', 'border-l-orange-500', 'border-l-red-500'];
+      const rankColors = ['text-amber-400', 'text-orange-400', 'text-red-400'];
+
+      tbody.innerHTML = sorted
+        .map((row, idx) => {
+          const team = TEAMS[row.id];
+          const gdText = row.gd > 0 ? `+${row.gd}` : `${row.gd}`;
+          const gdClass = row.gd > 0 ? 'text-emerald-400' : row.gd < 0 ? 'text-red-400' : 'text-gray-400';
+
+          return `
+            <tr class="hover:bg-pitch-hover/80 transition group">
+              <td class="py-3.5 pl-2.5 pr-2 text-center font-extrabold border-l-4 ${rankBorders[idx]} ${rankColors[idx]} sticky-col-1 bg-pitch-card group-hover:bg-pitch-hover">
+                ${idx + 1}
+              </td>
+              <td class="py-3.5 px-3 sticky-col-2 bg-pitch-card group-hover:bg-pitch-hover shadow-[4px_0_8px_-4px_rgba(0,0,0,0.6)]">
+                <div class="flex items-center gap-2.5">
+                  ${team.svg}
+                  <span class="font-bold text-white whitespace-nowrap">${team.name}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-2.5 text-center text-gray-300 font-medium">${row.mp}</td>
+              <td class="py-3.5 px-2.5 text-center text-emerald-400 font-semibold">${row.w}</td>
+              <td class="py-3.5 px-2.5 text-center text-blue-400 font-semibold">${row.pw}</td>
+              <td class="py-3.5 px-2.5 text-center text-amber-400 font-semibold">${row.pl}</td>
+              <td class="py-3.5 px-2.5 text-center text-red-400 font-semibold">${row.l}</td>
+              <td class="py-3.5 px-2.5 text-center text-gray-300">${row.gf}</td>
+              <td class="py-3.5 px-2.5 text-center text-gray-300">${row.ga}</td>
+              <td class="py-3.5 px-2.5 text-center font-bold ${gdClass}">${gdText}</td>
+              <td class="py-3.5 px-3 text-center text-base sm:text-lg font-extrabold text-white">${row.pts}</td>
+              <td class="py-3.5 px-4 text-center">
+                <div class="flex items-center justify-center gap-1.5">
+                  ${row.form.map(renderFormIcon).join('')}
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Cập nhật badge tiến độ trên header
+      const progressBadge = document.getElementById('header-progress-badge');
+      progressBadge.textContent = `${completedCount}/6 trận`;
+      if (completedCount === 6) {
+        progressBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+      } else {
+        progressBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pitch-card border border-pitch-border text-pitch-muted';
+      }
+
+      // Hiển thị ghi chú đối đầu nếu có
+      const tieNote = document.getElementById('tiebreaker-note');
+      const tieNoteText = document.getElementById('tiebreaker-note-text');
+      if (h2hExplanation) {
+        tieNoteText.textContent = h2hExplanation;
+        tieNote.classList.remove('hidden');
+      } else {
+        tieNote.classList.add('hidden');
+      }
+    }
+
+    function renderMatchCard(m) {
+      const home = TEAMS[m.home];
+      const away = TEAMS[m.away];
+      const ref = TEAMS[m.ref];
+      const res = evaluateMatch(m);
+
+      const hasAnyValue = m.homeScore !== '' || m.awayScore !== '' || m.homePen !== '' || m.awayPen !== '';
+
+      // Badge trạng thái trận đấu
+      let statusBadge = '';
+      if (res.status === 'completed') {
+        if (res.isMercyRule) {
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ Dừng trận (Cách 2 bàn)</span>`;
+        } else if (res.isPen) {
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 border border-blue-500/30">🎯 Phân định Luân lưu</span>`;
+        } else {
+          statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-700/60 text-gray-300 border border-gray-600/50">✓ Hoàn tất</span>`;
+        }
+      }
+
+      // Badge điểm đạt được
+      const homePtsBadge =
+        res.status === 'completed'
+          ? `<span class="text-[11px] font-extrabold ${res.homePts >= 2 ? 'text-emerald-400' : res.homePts === 1 ? 'text-amber-400' : 'text-gray-500'}">+${res.homePts}đ${res.isPen ? ' (Pen)' : ''}</span>`
+          : '';
+      const awayPtsBadge =
+        res.status === 'completed'
+          ? `<span class="text-[11px] font-extrabold ${res.awayPts >= 2 ? 'text-emerald-400' : res.awayPts === 1 ? 'text-amber-400' : 'text-gray-500'}">+${res.awayPts}đ${res.isPen ? ' (Pen)' : ''}</span>`
+          : '';
+
+      // Khung đá luân lưu (tự động mở khi tỉ số chính thức bằng nhau)
+      const showPenBox = res.status === 'needsPen' || (res.status === 'completed' && res.isPen);
+      const penWarning =
+        res.status === 'needsPen'
+          ? `<p class="text-[11px] text-amber-300 font-medium mt-2 text-center">⚠️ Nhập kết quả phân thắng bại luân lưu để tính điểm (không được bằng nhau)</p>`
+          : '';
+
+      const penSection = showPenBox
+        ? `
+          <div class="mt-3 pt-3 border-t border-pitch-border/80 bg-pitch-bg/50 -mx-3.5 sm:-mx-4 px-3.5 sm:px-4 pb-3 -mb-3.5 sm:-mb-4 rounded-b-2xl">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-blue-400 flex items-center gap-1">🎯 Đá luân lưu (3 quả)</span>
+              <span class="text-[11px] text-pitch-muted">Thắng +2đ • Thua +1đ</span>
+            </div>
+            <div class="flex items-center justify-center gap-3">
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustScore(${m.id}, 'homePen', -1)" class="w-8 h-8 rounded-lg bg-pitch-card hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer">−</button>
+                <input
+                  type="number" min="0" inputmode="numeric"
+                  value="${m.homePen}"
+                  placeholder="0"
+                  oninput="updateScore(${m.id}, 'homePen', this.value)"
+                  class="w-12 h-9 rounded-lg bg-pitch-card border border-blue-500/40 focus:border-blue-400 text-center text-base font-extrabold text-white outline-none"
+                />
+                <button onclick="adjustScore(${m.id}, 'homePen', 1)" class="w-8 h-8 rounded-lg bg-pitch-card hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer">+</button>
+              </div>
+              <span class="text-xs font-bold text-pitch-muted">PEN</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="adjustScore(${m.id}, 'awayPen', -1)" class="w-8 h-8 rounded-lg bg-pitch-card hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer">−</button>
+                <input
+                  type="number" min="0" inputmode="numeric"
+                  value="${m.awayPen}"
+                  placeholder="0"
+                  oninput="updateScore(${m.id}, 'awayPen', this.value)"
+                  class="w-12 h-9 rounded-lg bg-pitch-card border border-blue-500/40 focus:border-blue-400 text-center text-base font-extrabold text-white outline-none"
+                />
+                <button onclick="adjustScore(${m.id}, 'awayPen', 1)" class="w-8 h-8 rounded-lg bg-pitch-card hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer">+</button>
+              </div>
+            </div>
+            ${penWarning}
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="bg-pitch-card rounded-2xl border ${res.status === 'completed' ? 'border-pitch-border' : 'border-pitch-border/80'} p-3.5 sm:p-4 shadow-md transition">
+          <!-- Header thẻ trận đấu -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-white bg-pitch-bg px-2.5 py-0.5 rounded-md border border-pitch-border">
+                Trận ${m.id}
+              </span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${ref.bgSoft} ${ref.textClass} border ${ref.borderSoft}">
+                Trọng tài: ${ref.name}
+              </span>
+              ${statusBadge}
+            </div>
+            ${
+              hasAnyValue
+                ? `<button onclick="clearMatch(${m.id})" class="text-[11px] font-semibold text-gray-400 hover:text-red-400 px-2 py-0.5 rounded-md hover:bg-red-500/10 transition cursor-pointer">Xóa</button>`
+                : ''
+            }
+          </div>
+
+          <!-- Nội dung tỉ số 2 đội -->
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+            <!-- Đội Nhà -->
+            <div class="flex flex-col items-center sm:items-end gap-1.5">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm sm:text-base text-white text-center sm:text-right">${home.name}</span>
+                ${home.svg}
+              </div>
+              ${homePtsBadge}
+            </div>
+
+            <!-- Ô nhập tỉ số trung tâm -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <div class="flex flex-col items-center gap-1">
+                <div class="flex items-center gap-1">
+                  <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="w-7 h-9 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer hidden sm:flex items-center justify-center">−</button>
+                  <input
+                    type="number" min="0" inputmode="numeric"
+                    value="${m.homeScore}"
+                    placeholder="-"
+                    oninput="updateScore(${m.id}, 'homeScore', this.value)"
+                    class="w-12 sm:w-14 h-11 rounded-xl bg-pitch-bg border border-pitch-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-center text-lg sm:text-xl font-extrabold text-white outline-none transition"
+                  />
+                  <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="w-7 h-9 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer hidden sm:flex items-center justify-center">+</button>
+                </div>
+              </div>
+
+              <span class="text-pitch-muted font-extrabold text-base">:</span>
+
+              <div class="flex flex-col items-center gap-1">
+                <div class="flex items-center gap-1">
+                  <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="w-7 h-9 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer hidden sm:flex items-center justify-center">−</button>
+                  <input
+                    type="number" min="0" inputmode="numeric"
+                    value="${m.awayScore}"
+                    placeholder="-"
+                    oninput="updateScore(${m.id}, 'awayScore', this.value)"
+                    class="w-12 sm:w-14 h-11 rounded-xl bg-pitch-bg border border-pitch-border focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-center text-lg sm:text-xl font-extrabold text-white outline-none transition"
+                  />
+                  <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="w-7 h-9 rounded-lg bg-pitch-bg hover:bg-pitch-hover border border-pitch-border text-gray-300 font-bold text-base cursor-pointer hidden sm:flex items-center justify-center">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Đội Khách -->
+            <div class="flex flex-col items-center sm:items-start gap-1.5">
+              <div class="flex items-center gap-2">
+                ${away.svg}
+                <span class="font-bold text-sm sm:text-base text-white text-center sm:text-left">${away.name}</span>
+              </div>
+              ${awayPtsBadge}
+            </div>
+          </div>
+
+          <!-- Nút +/- gọn gàng cho mobile -->
+          <div class="flex sm:hidden items-center justify-center gap-6 mt-2.5">
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="w-9 h-8 rounded-lg bg-pitch-bg active:bg-pitch-hover border border-pitch-border text-gray-300 font-bold">−</button>
+              <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="w-9 h-8 rounded-lg bg-pitch-bg active:bg-pitch-hover border border-pitch-border text-gray-300 font-bold">+</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="w-9 h-8 rounded-lg bg-pitch-bg active:bg-pitch-hover border border-pitch-border text-gray-300 font-bold">−</button>
+              <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="w-9 h-8 rounded-lg bg-pitch-bg active:bg-pitch-hover border border-pitch-border text-gray-300 font-bold">+</button>
+            </div>
+          </div>
+
+          ${penSection}
+        </div>
+      `;
+    }
+
+    function renderMatches() {
+      const leg1 = document.getElementById('matches-leg-1');
+      const leg2 = document.getElementById('matches-leg-2');
+      leg1.innerHTML = state.matches.filter((m) => m.leg === 1).map(renderMatchCard).join('');
+      leg2.innerHTML = state.matches.filter((m) => m.leg === 2).map(renderMatchCard).join('');
+    }
+
+    function renderSettlement(sorted, completedCount) {
+      const badge = document.getElementById('settlement-status-badge');
+      if (completedCount === 6) {
+        badge.textContent = 'CHỐT KÈO CHUNG CUỘC 🏆';
+        badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else {
+        badge.textContent = `Tạm tính (Đang thi đấu ${completedCount}/6 trận)`;
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+
+      const fee = state.pitchFee || 0;
+      const configs = [
+        {
+          rank: 1,
+          medal: '🥇',
+          title: 'Đội Nhất',
+          percent: '0% tiền sân (FREE 100%)',
+          amount: 0,
+          desc: 'Quyền lực: Được sút đít đội Nhì & được đội Bét chui háng.',
+          border: 'border-amber-500/40',
+          bg: 'bg-gradient-to-b from-amber-500/10 to-pitch-bg/60',
+          priceClass: 'text-emerald-400',
+        },
+        {
+          rank: 2,
+          medal: '🥈',
+          title: 'Đội Nhì',
+          percent: '40% tiền sân',
+          amount: fee * 0.4,
+          desc: 'Hình phạt: Chịu phạt bị đội Nhất sút đít.',
+          border: 'border-orange-500/40',
+          bg: 'bg-gradient-to-b from-orange-500/10 to-pitch-bg/60',
+          priceClass: 'text-orange-400',
+        },
+        {
+          rank: 3,
+          medal: '🥉',
+          title: 'Đội Bét',
+          percent: '60% tiền sân',
+          amount: fee * 0.6,
+          desc: 'Hình phạt: Chịu phạt chui háng đội Nhất.',
+          border: 'border-red-500/40',
+          bg: 'bg-gradient-to-b from-red-500/10 to-pitch-bg/60',
+          priceClass: 'text-red-400',
+        },
+      ];
+
+      const container = document.getElementById('settlement-cards');
+      container.innerHTML = configs
+        .map((cfg, idx) => {
+          const team = TEAMS[sorted[idx].id];
+          return `
+            <div class="rounded-2xl border ${cfg.border} ${cfg.bg} p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-gray-300">${cfg.medal} ${cfg.title}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-pitch-bg/80 border border-pitch-border text-gray-300">${sorted[idx].pts} điểm</span>
+                </div>
+                <div class="flex items-center gap-2.5 mb-3">
+                  ${team.svg}
+                  <span class="text-lg font-extrabold text-white">${team.name}</span>
+                </div>
+                <div class="bg-pitch-bg/70 rounded-xl p-2.5 border border-pitch-border/70">
+                  <div class="text-xs text-pitch-muted">${cfg.percent}</div>
+                  <div class="text-xl font-extrabold ${cfg.priceClass} mt-0.5">${formatVND(cfg.amount)}</div>
+                </div>
+              </div>
+              <p class="text-xs text-gray-300 leading-relaxed">${cfg.desc}</p>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      const { sorted, completedCount, h2hExplanation } = calculateStandings();
+      renderStandings(sorted, completedCount, h2hExplanation);
+      renderMatches();
+      renderSettlement(sorted, completedCount);
+    }
+
+    // =========================================================================
+    // 5. XỬ LÝ TƯƠNG TÁC NHẬP TỈ SỐ & TIỀN SÂN
+    // =========================================================================
+    function updateScore(matchId, field, value) {
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+
+      if (value === '') {
+        match[field] = '';
+      } else {
+        const num = Math.max(0, parseInt(value, 10) || 0);
+        match[field] = String(num);
+      }
+
+      // Nếu đổi tỉ số chính thức mà không còn hòa thì xóa tỉ số pen cũ
+      if (field === 'homeScore' || field === 'awayScore') {
+        const hs = parseScore(match.homeScore);
+        const as = parseScore(match.awayScore);
+        if (hs === null || as === null || hs !== as) {
+          match.homePen = '';
+          match.awayPen = '';
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function adjustScore(matchId, field, delta) {
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+      const current = parseScore(match[field]);
+      const next = current === null ? (delta > 0 ? 1 : 0) : Math.max(0, current + delta);
+      updateScore(matchId, field, String(next));
+    }
+
+    function clearMatch(matchId) {
+      const match = state.matches.find((m) => m.id === matchId);
+      if (!match) return;
+      match.homeScore = '';
+      match.awayScore = '';
+      match.homePen = '';
+      match.awayPen = '';
+      saveState();
+      renderAll();
+    }
+
+    function handlePitchFeeInput(input) {
+      const digits = input.value.replace(/\D/g, '');
+      const num = digits ? parseInt(digits, 10) : 0;
+      state.pitchFee = num;
+      input.value = num > 0 ? num.toLocaleString('vi-VN') : '';
+      saveState();
+      const { sorted, completedCount } = calculateStandings();
+      renderSettlement(sorted, completedCount);
+    }
+
+    // =========================================================================
+    // 6. ĐỒNG HỒ BẤM GIỜ TRỌNG TÀI + ÂM THANH CÒI (WEB AUDIO API)
+    // =========================================================================
+    let timerSeconds = 900; // 15 phút
+    let timerInterval = null;
+    let soundEnabled = true;
+
+    function updateTimerUI() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      const display = document.getElementById('timer-display');
+      display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (timerSeconds === 0) {
+        display.className = 'font-mono text-xl sm:text-2xl font-extrabold tracking-wider px-3 py-0.5 rounded-lg bg-red-500/20 border border-red-500 text-red-400 min-w-[92px] text-center animate-pulse';
+      } else if (timerSeconds <= 30) {
+        display.className = 'font-mono text-xl sm:text-2xl font-extrabold tracking-wider px-3 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 min-w-[92px] text-center';
+      } else {
+        display.className = 'font-mono text-xl sm:text-2xl font-extrabold tracking-wider px-3 py-0.5 rounded-lg bg-pitch-bg border border-pitch-border text-emerald-400 min-w-[92px] text-center';
+      }
+    }
+
+    function playWhistleSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        // 3 tiếng bíp còi ngắn báo hết giờ
+        [0, 0.25, 0.5].forEach((offset) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1400, now + offset);
+          gain.gain.setValueAtTime(0.25, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.2);
+        });
+      } catch (e) {
+        console.warn('Không phát được âm thanh:', e);
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ Tiếp tục';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 900;
+        btn.textContent = '⏸ Tạm dừng';
+        btn.className = 'px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition cursor-pointer';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+            if (timerSeconds === 0) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              btn.textContent = '▶ Bắt đầu';
+              btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer';
+              playWhistleSound();
+              showToast('⏰ HẾT GIỜ! Thổi còi kết thúc!');
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer(seconds, label) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = seconds;
+      document.getElementById('timer-mode-label').textContent = label;
+      const btn = document.getElementById('btn-timer-toggle');
+      btn.textContent = '▶ Bắt đầu';
+      btn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer';
+      updateTimerUI();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound-toggle').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Đã bật âm thanh còi' : 'Đã tắt âm thanh còi');
+    }
+
+    // =========================================================================
+    // 7. COPY KẾT QUẢ ZALO, MODAL & TOAST
+    // =========================================================================
+    function copyZaloSummary() {
+      const { sorted, completedCount } = calculateStandings();
+      const fee = state.pitchFee || 0;
+
+      let text = `🔥 KẾT QUẢ CHỐT KÈO TAM QUỐC (${completedCount}/6 TRẬN) 🔥\n\n`;
+      text += `🏆 BẢNG XẾP HẠNG:\n`;
+      const medals = ['🥇', '🥈', '🥉'];
+      sorted.forEach((row, idx) => {
+        const gdStr = row.gd > 0 ? `+${row.gd}` : `${row.gd}`;
+        text += `${medals[idx]} ${idx + 1}. ${TEAMS[row.id].name}: ${row.pts} điểm (Hiệu số: ${gdStr}, BT: ${row.gf})\n`;
+      });
+
+      text += `\n⚽ KẾT QUẢ CÁC TRẬN:\n`;
+      state.matches.forEach((m) => {
+        const res = evaluateMatch(m);
+        if (res.status === 'completed') {
+          const penStr = res.isPen ? ` (Pen ${res.hp}-${res.ap})` : res.isMercyRule ? ' ⚡' : '';
+          text += `- Trận ${m.id}: ${TEAMS[m.home].name} ${res.hs} - ${res.as} ${TEAMS[m.away].name}${penStr}\n`;
+        } else {
+          text += `- Trận ${m.id}: ${TEAMS[m.home].name} vs ${TEAMS[m.away].name} (Chưa đá)\n`;
+        }
+      });
+
+      text += `\n💸 TIỀN SÂN & HÌNH PHẠT${fee > 0 ? ` (Tổng: ${formatVND(fee)})` : ''}:\n`;
+      text += `🥇 Nhất (${TEAMS[sorted[0].id].name}): FREE 100% (0 đ) — Sút đít Nhì & Bét chui háng\n`;
+      text += `🥈 Nhì (${TEAMS[sorted[1].id].name}): 40% (${formatVND(fee * 0.4)}) — Bị Nhất sút đít\n`;
+      text += `🥉 Bét (${TEAMS[sorted[2].id].name}): 60% (${formatVND(fee * 0.6)}) — Chui háng Nhất\n`;
+
+      // Copy bằng execCommand để tương thích tốt trong iFrame
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã copy kết quả gửi Zalo!');
+      } catch (err) {
+        showToast('Không thể copy tự động, hãy thử lại!');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRulesModal() {
+      const modal = document.getElementById('rules-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetTournament() {
+      state.matches = SCHEDULE_TEMPLATE.map((m) => ({
+        ...m,
+        homeScore: '',
+        awayScore: '',
+        homePen: '',
+        awayPen: '',
+      }));
+      saveState();
+      renderAll();
+      closeResetModal();
+      showToast('Đã đặt lại toàn bộ giải đấu!');
+    }
+
+    // Đóng modal khi bấm ra ngoài nền tối
+    ['rules-modal', 'reset-modal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+    });
+
+    // =========================================================================
+    // 8. KHỞI TẠO ỨNG DỤNG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      if (state.pitchFee > 0) {
+        document.getElementById('pitch-fee-input').value = state.pitchFee.toLocaleString('vi-VN');
+      }
+      updateTimerUI();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
