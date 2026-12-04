@@ -122,11 +122,11 @@
 
   <!-- ==================== HEADER ==================== -->
   <header class="sticky top-0 z-30 bg-white/92 backdrop-blur-md border-b border-hairline">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-15 sm:h-16 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 h-15 sm:h-16 py-2.5 flex items-center justify-between gap-2">
       <!-- Thương hiệu -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-[10px] bg-ink text-white flex items-center justify-center shrink-0">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-[9px] sm:rounded-[10px] bg-ink text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9.5"/>
             <polygon points="12 7.5 16.2 10.6 14.6 15.5 9.4 15.5 7.8 10.6"/>
             <line x1="12" y1="2.5" x2="12" y2="7.5"/>
@@ -138,26 +138,36 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-[15.5px] sm:text-[17px] font-bold tracking-[-0.025em] text-ink truncate">
+            <h1 class="text-[14.5px] sm:text-[17px] font-bold tracking-[-0.025em] text-ink truncate">
               Tam Quốc Diễn Nghĩa
             </h1>
             <span id="header-progress-badge" class="hidden sm:inline-flex items-center text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-pill text-ink-muted tabular-nums shrink-0">
               0/6 trận
             </span>
-            <span id="sync-status-badge" class="hidden items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] shrink-0" title="Trạng thái đồng bộ thời gian thực">
-              <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-              <span id="sync-status-text">Live</span>
-            </span>
           </div>
-          <p class="text-[11px] sm:text-[12px] text-ink-muted truncate">Tào Ngụy · Đông Ngô · Thục Hán</p>
+          <p class="text-[10.5px] sm:text-[12px] text-ink-muted truncate">Tào Ngụy · Đông Ngô · Thục Hán</p>
         </div>
       </div>
 
       <!-- Nút tiện ích kiểu Stadium Pill -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
+          onclick="openShareModal()"
+          class="h-8 sm:h-9 px-3 sm:px-3.5 rounded-full bg-ink hover:bg-ink-soft text-[12px] sm:text-[13px] font-semibold text-white transition inline-flex items-center gap-1.5 cursor-pointer touch-manipulation"
+          title="Lưu & lấy link chia sẻ kết quả"
+        >
+          <svg class="w-3.5 h-3.5 hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span class="sm:hidden">Lưu</span>
+          <span class="hidden sm:inline">Lưu kết quả</span>
+        </button>
+
+        <button
           onclick="openRulesModal()"
-          class="h-9 px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-surface-subtle border border-hairline-strong text-[12.5px] sm:text-[13px] font-medium text-ink transition inline-flex items-center gap-1.5 cursor-pointer touch-manipulation"
+          class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-surface-subtle border border-hairline-strong text-[12px] sm:text-[13px] font-medium text-ink transition inline-flex items-center gap-1.5 cursor-pointer touch-manipulation"
         >
           <svg class="w-3.5 h-3.5 text-ink-muted hidden sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
@@ -166,8 +176,9 @@
         </button>
 
         <button
+          id="btn-reset-header"
           onclick="openResetModal()"
-          class="h-9 w-9 sm:w-auto sm:px-3.5 rounded-full bg-white hover:bg-[#FEF2F2] border border-hairline-strong hover:border-[#FECACA] text-[13px] font-medium text-ink-muted hover:text-[#B91C1C] transition inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
+          class="h-8 w-8 sm:h-9 sm:w-auto sm:px-3.5 rounded-full bg-white hover:bg-[#FEF2F2] border border-hairline-strong hover:border-[#FECACA] text-[13px] font-medium text-ink-muted hover:text-[#B91C1C] transition inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation"
           title="Đặt lại toàn bộ tỉ số & đồng hồ"
           aria-label="Đặt lại giải đấu"
         >
@@ -183,6 +194,31 @@
 
   <!-- ==================== NỘI DUNG CHÍNH ==================== -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-9 space-y-10 sm:space-y-11">
+
+    <!-- ==================== BANNER XEM LẠI KẾT QUẢ ĐÃ LƯU ==================== -->
+    <div id="snapshot-banner" class="hidden rounded-2xl border border-hairline bg-[#FAFAFA] px-4 py-3.5 flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-ink shrink-0"></span>
+        <div class="min-w-0">
+          <div id="snapshot-banner-title" class="text-[13.5px] font-bold text-ink">Kết quả đã lưu</div>
+          <p class="text-[12px] text-ink-muted">Chế độ xem lại · Ai mở link này đều thấy cùng kết quả</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="enableEditFromSnapshot()"
+          class="h-8 px-3.5 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-[12px] font-semibold text-ink transition cursor-pointer touch-manipulation"
+        >
+          Chỉnh sửa
+        </button>
+        <button
+          onclick="startFreshFromSnapshot()"
+          class="h-8 px-3.5 rounded-full bg-ink hover:bg-ink-soft text-[12px] font-semibold text-white transition cursor-pointer touch-manipulation"
+        >
+          Giải mới
+        </button>
+      </div>
+    </div>
 
     <!-- ==================== 1. BẢNG XẾP HẠNG ==================== -->
     <section class="space-y-3">
@@ -278,7 +314,7 @@
         <h2 class="text-[19px] sm:text-[22px] font-bold tracking-[-0.025em] text-ink">
           Lịch thi đấu
         </h2>
-        <p class="text-[12px] text-ink-muted">
+        <p id="schedule-subtitle" class="text-[12px] text-ink-muted">
           Chạm «Bấm giờ» từng trận để mở màn hình lớn
         </p>
       </div>
@@ -324,8 +360,8 @@
           </span>
         </div>
 
-        <!-- Ô nhập tổng tiền sân -->
-        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <!-- Ô nhập tổng tiền sân (ẩn khi xem lại kết quả đã lưu) -->
+        <div id="pitch-fee-editor" class="flex items-center gap-2.5 w-full sm:w-auto">
           <label for="pitch-fee-input" class="text-[13px] font-medium text-ink-muted whitespace-nowrap">
             Tổng tiền sân
           </label>
@@ -340,6 +376,10 @@
             />
             <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[12px] font-medium text-ink-muted pointer-events-none">đ</span>
           </div>
+        </div>
+        <div id="pitch-fee-readonly" class="hidden items-center gap-2 px-3.5 py-2 rounded-full bg-surface-pill text-[13px]">
+          <span class="text-ink-muted">Tổng tiền sân:</span>
+          <span id="pitch-fee-readonly-val" class="font-bold tabular-nums text-ink">0 đ</span>
         </div>
       </div>
 
@@ -452,6 +492,72 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL LƯU & CHIA SẺ KẾT QUẢ ==================== -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-hairline rounded-3xl max-w-md w-full p-6 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.16)] animate-modal-in space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-[17px] font-bold tracking-[-0.02em] text-ink">
+            Lưu & chia sẻ kết quả
+          </h3>
+          <p class="text-[12.5px] text-ink-muted mt-0.5">
+            Gửi link này vào nhóm để mọi người xem lại trên điện thoại hoặc máy tính.
+          </p>
+        </div>
+        <button
+          onclick="closeShareModal()"
+          class="w-8 h-8 rounded-full bg-surface-pill hover:bg-surface-hover text-ink-muted hover:text-ink inline-flex items-center justify-center transition cursor-pointer shrink-0"
+          aria-label="Đóng"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tóm tắt buổi đá -->
+      <div id="share-summary-box" class="rounded-2xl bg-surface-subtle border border-hairline px-4 py-3 space-y-1">
+        <div id="share-summary-meta" class="text-[12px] text-ink-muted">0/6 trận</div>
+        <div id="share-summary-leader" class="text-[14px] font-bold text-ink">Chưa có tỉ số</div>
+      </div>
+
+      <!-- Ô hiển thị link -->
+      <div class="space-y-1.5">
+        <label for="share-link-input" class="text-[12px] font-medium text-ink-muted">Link xem lại kết quả</label>
+        <input
+          id="share-link-input"
+          type="text"
+          readonly
+          onclick="this.select()"
+          class="w-full h-11 px-3.5 rounded-xl bg-surface-pill border border-hairline text-[12.5px] text-ink-soft font-mono outline-none focus:border-ink transition"
+        />
+      </div>
+
+      <!-- Nút sao chép / gửi -->
+      <div class="flex items-center gap-2 pt-1">
+        <button
+          id="btn-copy-share-link"
+          onclick="copyShareLink()"
+          class="flex-1 h-11 px-4 rounded-full bg-ink hover:bg-ink-soft text-white text-[13.5px] font-semibold inline-flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer touch-manipulation"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Sao chép link</span>
+        </button>
+        <button
+          id="btn-native-share"
+          onclick="nativeShareLink()"
+          class="hidden h-11 px-4 rounded-full bg-surface-pill hover:bg-surface-hover text-ink text-[13.5px] font-semibold items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer touch-manipulation"
+        >
+          <span>Gửi ngay</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL XÁC NHẬN ĐẶT LẠI ==================== -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
     <div class="bg-white border border-hairline rounded-3xl max-w-sm w-full p-6 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.16)] animate-modal-in">
@@ -486,25 +592,6 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // =========================================================================
-    // 0. CẤU HÌNH ĐỒNG BỘ REALTIME GIỮA MỌI THIẾT BỊ (FIREBASE REALTIME DB)
-    // =========================================================================
-    // Dán Database URL từ Firebase Console (miễn phí) vào dòng dưới để mọi điện thoại
-    // và máy tính mở cùng 1 link tự động đồng bộ tỉ số, đồng hồ & tiền sân realtime.
-    // Ví dụ: 'https://tam-quoc-bong-da-default-rtdb.asia-southeast1.firebasedatabase.app'
-    const FIREBASE_DATABASE_URL = '';
-
-    // Mã phòng (mặc định 'chinh', có thể tạo buổi đá riêng qua link ?phong=ngay-04-12)
-    const ROOM_ID = (() => {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const raw = (params.get('phong') || params.get('room') || 'chinh').trim();
-        return raw.replace(/[^a-zA-Z0-9_-]/g, '') || 'chinh';
-      } catch (_) {
-        return 'chinh';
-      }
-    })();
-
     // =========================================================================
     // 1. CẤU HÌNH ĐỘI BÓNG & BIỂU TRƯNG SQUIRCLE TỐI GIẢN
     // =========================================================================
@@ -600,19 +687,11 @@
     let state = {
       matches: SCHEDULE_TEMPLATE.map(createEmptyMatch),
       pitchFee: 0,
-      updatedAt: 0,
     };
 
-    // Trạng thái đồng bộ Cloud (Firebase Realtime Database)
-    const CLIENT_ID = `c_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
-    let serverTimeOffset = 0;
-    let cloudDbRef = null;
-    let cloudPushTimer = null;
-    let lastAppliedUpdatedAt = 0;
-
-    function getServerNow() {
-      return Date.now() + serverTimeOffset;
-    }
+    // Trạng thái xem lại kết quả từ link đã lưu (#kq=...)
+    let isViewingSnapshot = false;
+    let snapshotDateLabel = '';
 
     // Trạng thái màn hình phóng to & đồng hồ xoay tua 30s
     let activeLiveMatchId = null;
@@ -625,9 +704,94 @@
     let tickerInterval = null;
     let wakeLockSentinel = null;
 
+    function getTodayCompactDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}${m}${d}`;
+    }
+
+    function formatCompactDate(yyyymmdd) {
+      if (!/^\d{8}$/.test(yyyymmdd || '')) return '';
+      return `${yyyymmdd.slice(6, 8)}/${yyyymmdd.slice(4, 6)}/${yyyymmdd.slice(0, 4)}`;
+    }
+
+    // Mã hóa toàn bộ kết quả 6 trận + thời lượng + tiền sân vào chuỗi gọn URL-safe
+    function encodeSnapshotToken() {
+      const dateCode = getTodayCompactDate();
+      const fee = Math.max(0, Math.round(state.pitchFee || 0));
+      const matchTokens = state.matches.map((m) => {
+        const elapsed = getMatchElapsed(m);
+        const parts = [
+          m.homeScore === '' ? '' : String(m.homeScore),
+          m.awayScore === '' ? '' : String(m.awayScore),
+          m.homePen === '' ? '' : String(m.homePen),
+          m.awayPen === '' ? '' : String(m.awayPen),
+          elapsed > 0 ? String(elapsed) : '',
+        ];
+        while (parts.length > 0 && parts[parts.length - 1] === '') {
+          parts.pop();
+        }
+        return parts.join('.');
+      });
+
+      const raw = `1~${dateCode}~${fee}~${matchTokens.join('_')}`;
+      return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSnapshotFromHash(hashStr) {
+      const match = (hashStr || '').match(/[#&]kq=([A-Za-z0-9_-]+)/);
+      if (!match) return null;
+      try {
+        let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4 !== 0) b64 += '=';
+        const raw = atob(b64);
+        const sections = raw.split('~');
+        if (sections.length !== 4 || sections[0] !== '1') return null;
+
+        const dateLabel = formatCompactDate(sections[1]);
+        const fee = Math.max(0, parseInt(sections[2], 10) || 0);
+        const matchTokens = sections[3].split('_');
+        if (matchTokens.length !== 6) return null;
+
+        const parseOptionalScore = (str) => {
+          if (str === undefined || str === '') return '';
+          const n = parseInt(str, 10);
+          return isNaN(n) || n < 0 ? '' : String(n);
+        };
+
+        const matches = SCHEDULE_TEMPLATE.map((tpl, idx) => {
+          const parts = matchTokens[idx] ? matchTokens[idx].split('.') : [];
+          const elapsedRaw = parseInt(parts[4] || '0', 10);
+          const elapsed = isNaN(elapsedRaw) ? 0 : Math.max(0, Math.min(MATCH_DURATION_SECONDS, elapsedRaw));
+          return {
+            ...tpl,
+            homeScore: parseOptionalScore(parts[0]),
+            awayScore: parseOptionalScore(parts[1]),
+            homePen: parseOptionalScore(parts[2]),
+            awayPen: parseOptionalScore(parts[3]),
+            remainingSeconds: MATCH_DURATION_SECONDS - elapsed,
+            timerEndTime: null,
+          };
+        });
+
+        return { matches, pitchFee: fee, dateLabel };
+      } catch (err) {
+        console.warn('Link kết quả không hợp lệ:', err);
+        return null;
+      }
+    }
+
+    function buildShareUrl() {
+      const token = encodeSnapshotToken();
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#kq=${token}`;
+    }
+
     function applyParsedState(parsed) {
       if (!parsed || typeof parsed !== 'object') return false;
-      const now = getServerNow();
+      const now = Date.now();
 
       if (Array.isArray(parsed.matches) && parsed.matches.length === 6) {
         state.matches = SCHEDULE_TEMPLATE.map((tpl, idx) => {
@@ -662,178 +826,34 @@
       if (typeof parsed.pitchFee === 'number' && !isNaN(parsed.pitchFee)) {
         state.pitchFee = parsed.pitchFee;
       }
-      if (typeof parsed.updatedAt === 'number' && !isNaN(parsed.updatedAt)) {
-        state.updatedAt = parsed.updatedAt;
-      }
       return true;
     }
 
     function loadState() {
+      state.matches = SCHEDULE_TEMPLATE.map(createEmptyMatch);
+      state.pitchFee = 0;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         applyParsedState(parsed);
-        lastAppliedUpdatedAt = state.updatedAt || 0;
       } catch (err) {
         console.error('Lỗi đọc localStorage:', err);
       }
     }
 
-    function hasAnyTournamentData(s) {
-      if (s.pitchFee > 0) return true;
-      return s.matches.some(
-        (m) =>
-          m.homeScore !== '' ||
-          m.awayScore !== '' ||
-          m.homePen !== '' ||
-          m.awayPen !== '' ||
-          m.remainingSeconds !== MATCH_DURATION_SECONDS ||
-          m.timerEndTime !== null
-      );
-    }
-
-    function pushStateToCloud(immediate = true) {
-      if (!cloudDbRef) return;
-      const send = () => {
-        const payload = {
-          matches: state.matches.map((m) => ({
-            id: m.id,
-            homeScore: m.homeScore,
-            awayScore: m.awayScore,
-            homePen: m.homePen,
-            awayPen: m.awayPen,
-            remainingSeconds: m.remainingSeconds,
-            timerEndTime: m.timerEndTime,
-          })),
-          pitchFee: state.pitchFee,
-          updatedAt: state.updatedAt,
-          clientId: CLIENT_ID,
-        };
-        cloudDbRef.set(payload).catch((err) => {
-          console.error('Lỗi đồng bộ Firebase:', err);
-        });
-      };
-
-      clearTimeout(cloudPushTimer);
-      if (immediate) {
-        send();
-      } else {
-        cloudPushTimer = setTimeout(send, 180);
-      }
-    }
-
-    function saveState(options = {}) {
-      const { skipCloud = false, immediate = true } = options;
-      state.updatedAt = getServerNow();
-      lastAppliedUpdatedAt = state.updatedAt;
+    function saveState() {
+      if (isViewingSnapshot) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
         console.error('Lỗi lưu localStorage:', err);
       }
-      if (!skipCloud) {
-        pushStateToCloud(immediate);
-      }
-    }
-
-    function setSyncBadge(status) {
-      const badge = document.getElementById('sync-status-badge');
-      const dot = document.getElementById('sync-status-dot');
-      const text = document.getElementById('sync-status-text');
-      if (!badge) return;
-
-      if (status === 'hidden') {
-        badge.classList.add('hidden');
-        badge.classList.remove('inline-flex');
-        return;
-      }
-      badge.classList.remove('hidden');
-      badge.classList.add('inline-flex');
-
-      if (status === 'connected') {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#10B981]';
-        text.textContent = 'Live';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#F59E0B] animate-pulse';
-        text.textContent = 'Đang nối';
-      }
-    }
-
-    function loadExternalScript(src) {
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    }
-
-    async function initCloudSync() {
-      const dbUrl = (FIREBASE_DATABASE_URL || '').trim().replace(/\/+$/, '');
-      if (!dbUrl) return;
-
-      setSyncBadge('connecting');
-      try {
-        await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
-        await loadExternalScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js');
-
-        if (!window.firebase.apps.length) {
-          window.firebase.initializeApp({ databaseURL: dbUrl });
-        }
-        const db = window.firebase.database();
-
-        db.ref('.info/serverTimeOffset').on('value', (snap) => {
-          const offset = snap.val();
-          if (typeof offset === 'number' && !isNaN(offset)) {
-            serverTimeOffset = offset;
-          }
-        });
-
-        db.ref('.info/connected').on('value', (snap) => {
-          setSyncBadge(snap.val() === true ? 'connected' : 'connecting');
-        });
-
-        cloudDbRef = db.ref(`tournaments/${ROOM_ID}`);
-        cloudDbRef.on('value', (snap) => {
-          const remote = snap.val();
-          if (!remote) {
-            if (hasAnyTournamentData(state)) {
-              pushStateToCloud(true);
-            }
-            return;
-          }
-
-          if (remote.clientId === CLIENT_ID && remote.updatedAt === lastAppliedUpdatedAt) {
-            return;
-          }
-
-          applyParsedState(remote);
-          lastAppliedUpdatedAt = remote.updatedAt || getServerNow();
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (_) {}
-
-          const feeInput = document.getElementById('pitch-fee-input');
-          if (feeInput && document.activeElement !== feeInput) {
-            feeInput.value = state.pitchFee > 0 ? state.pitchFee.toLocaleString('vi-VN') : '';
-          }
-
-          ensureTickerRunning();
-          renderAll();
-        });
-      } catch (err) {
-        console.error('Không thể khởi tạo đồng bộ Firebase:', err);
-        setSyncBadge('hidden');
-      }
     }
 
     function getMatchRemaining(m) {
       if (m.timerEndTime !== null) {
-        return Math.max(0, Math.ceil((m.timerEndTime - getServerNow()) / 1000));
+        return Math.max(0, Math.ceil((m.timerEndTime - Date.now()) / 1000));
       }
       return typeof m.remainingSeconds === 'number' ? m.remainingSeconds : MATCH_DURATION_SECONDS;
     }
@@ -1124,7 +1144,7 @@
       if (m.remainingSeconds <= 0) {
         m.remainingSeconds = MATCH_DURATION_SECONDS;
       }
-      m.timerEndTime = getServerNow() + m.remainingSeconds * 1000;
+      m.timerEndTime = Date.now() + m.remainingSeconds * 1000;
       saveState();
       ensureTickerRunning();
       renderAll();
@@ -1529,52 +1549,64 @@
           : '';
 
       const penSection = showPenBox
-        ? `
-          <div class="mt-4 pt-3.5 border-t border-hairline bg-[#FAFAFA] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3.5">
-            <div class="flex items-center justify-between mb-2.5">
-              <span class="text-[12px] font-semibold text-ink">Luân lưu (3 quả)</span>
-              <span class="text-[11px] text-ink-muted">Thắng +2đ · Thua +1đ</span>
+        ? isViewingSnapshot
+          ? `
+            <div class="mt-4 pt-3 border-t border-hairline bg-[#FAFAFA] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3 flex items-center justify-between text-[12.5px]">
+              <span class="font-medium text-ink-muted">Luân lưu (3 quả)</span>
+              <span class="font-bold tabular-nums text-ink">${m.homePen === '' ? '–' : m.homePen} : ${m.awayPen === '' ? '–' : m.awayPen}</span>
             </div>
-            <div class="flex items-center justify-center gap-3">
-              <div class="flex items-center gap-1.5">
-                <button onclick="adjustScore(${m.id}, 'homePen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
-                <input
-                  type="number" min="0" inputmode="numeric"
-                  data-score-key="${m.id}-homePen"
-                  value="${m.homePen}"
-                  placeholder="0"
-                  oninput="updateScore(${m.id}, 'homePen', this.value)"
-                  class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
-                />
-                <button onclick="adjustScore(${m.id}, 'homePen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
+          `
+          : `
+            <div class="mt-4 pt-3.5 border-t border-hairline bg-[#FAFAFA] -mx-4 sm:-mx-5 px-4 sm:px-5 pb-3.5">
+              <div class="flex items-center justify-between mb-2.5">
+                <span class="text-[12px] font-semibold text-ink">Luân lưu (3 quả)</span>
+                <span class="text-[11px] text-ink-muted">Thắng +2đ · Thua +1đ</span>
               </div>
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Pen</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="adjustScore(${m.id}, 'awayPen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
-                <input
-                  type="number" min="0" inputmode="numeric"
-                  data-score-key="${m.id}-awayPen"
-                  value="${m.awayPen}"
-                  placeholder="0"
-                  oninput="updateScore(${m.id}, 'awayPen', this.value)"
-                  class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
-                />
-                <button onclick="adjustScore(${m.id}, 'awayPen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
+              <div class="flex items-center justify-center gap-3">
+                <div class="flex items-center gap-1.5">
+                  <button onclick="adjustScore(${m.id}, 'homePen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
+                  <input
+                    type="number" min="0" inputmode="numeric"
+                    data-score-key="${m.id}-homePen"
+                    value="${m.homePen}"
+                    placeholder="0"
+                    oninput="updateScore(${m.id}, 'homePen', this.value)"
+                    class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
+                  />
+                  <button onclick="adjustScore(${m.id}, 'homePen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
+                </div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">Pen</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="adjustScore(${m.id}, 'awayPen', -1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">−</button>
+                  <input
+                    type="number" min="0" inputmode="numeric"
+                    data-score-key="${m.id}-awayPen"
+                    value="${m.awayPen}"
+                    placeholder="0"
+                    oninput="updateScore(${m.id}, 'awayPen', this.value)"
+                    class="w-11 h-9 rounded-xl bg-white border border-hairline-strong focus:border-ink text-center text-[15px] font-bold tabular-nums text-ink outline-none transition"
+                  />
+                  <button onclick="adjustScore(${m.id}, 'awayPen', 1)" class="w-8 h-8 rounded-full bg-white hover:bg-surface-pill border border-hairline-strong text-ink-soft font-medium text-[15px] inline-flex items-center justify-center transition cursor-pointer touch-manipulation">+</button>
+                </div>
               </div>
+              ${penWarning}
             </div>
-            ${penWarning}
-          </div>
-        `
+          `
         : '';
 
       // Trạng thái thời gian & nút Bấm giờ dưới tỉ số
       const finished = isMatchFinished(m, res);
       const elapsed = getMatchElapsed(m);
 
-      let timeInfoHtml = `
-        <span class="w-2 h-2 rounded-full bg-[#D4D4D4] shrink-0"></span>
-        <span class="text-[12.5px] font-medium text-ink-muted">15 phút</span>
-      `;
+      let timeInfoHtml = isViewingSnapshot
+        ? `
+          <span class="w-2 h-2 rounded-full bg-[#D4D4D4] shrink-0"></span>
+          <span class="text-[12.5px] font-medium text-ink-muted">Chưa đá</span>
+        `
+        : `
+          <span class="w-2 h-2 rounded-full bg-[#D4D4D4] shrink-0"></span>
+          <span class="text-[12.5px] font-medium text-ink-muted">15 phút</span>
+        `;
       let actionBtnLabel = 'Bấm giờ';
       let actionBtnIcon = ICON_PLAY;
       let actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
@@ -1590,7 +1622,7 @@
         actionBtnIcon = ICON_EXPAND;
         actionBtnCls = 'bg-ink hover:bg-ink-soft text-white';
         autoStartOnOpen = false;
-      } else if (finished) {
+      } else if (finished || (isViewingSnapshot && res.status === 'completed')) {
         if (elapsed > 0) {
           timeInfoHtml = `
             <span class="text-ink-muted inline-flex items-center">${ICON_CLOCK}</span>
@@ -1629,6 +1661,66 @@
         autoStartOnOpen = true;
       }
 
+      const scoreCenterHtml = isViewingSnapshot
+        ? `
+          <div class="flex items-center gap-2">
+            <div class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-subtle border border-hairline flex items-center justify-center text-[20px] font-bold tabular-nums ${m.homeScore === '' ? 'text-ink-faint' : 'text-ink'}">
+              ${m.homeScore === '' ? '–' : m.homeScore}
+            </div>
+            <span class="text-ink-faint font-semibold text-[16px] select-none">:</span>
+            <div class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-subtle border border-hairline flex items-center justify-center text-[20px] font-bold tabular-nums ${m.awayScore === '' ? 'text-ink-faint' : 'text-ink'}">
+              ${m.awayScore === '' ? '–' : m.awayScore}
+            </div>
+          </div>
+        `
+        : `
+          <div class="flex items-start gap-1.5 sm:gap-2">
+            <div class="flex flex-col items-center gap-1.5">
+              <input
+                type="number" min="0" inputmode="numeric"
+                data-score-key="${m.id}-homeScore"
+                value="${m.homeScore}"
+                placeholder="–"
+                oninput="updateScore(${m.id}, 'homeScore', this.value)"
+                class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
+              />
+              <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
+                <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${home.name}">−</button>
+                <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${home.name}">+</button>
+              </div>
+            </div>
+
+            <span class="text-ink-faint font-semibold text-[16px] leading-[44px] select-none">:</span>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <input
+                type="number" min="0" inputmode="numeric"
+                data-score-key="${m.id}-awayScore"
+                value="${m.awayScore}"
+                placeholder="–"
+                oninput="updateScore(${m.id}, 'awayScore', this.value)"
+                class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
+              />
+              <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
+                <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${away.name}">−</button>
+                <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${away.name}">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+      const footerActionHtml = isViewingSnapshot
+        ? ''
+        : `
+          <button
+            onclick="openLiveMatch(${m.id}, ${autoStartOnOpen})"
+            class="h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation shrink-0 ${actionBtnCls}"
+          >
+            ${actionBtnIcon}
+            <span>${actionBtnLabel}</span>
+          </button>
+        `;
+
       return `
         <div class="bg-white rounded-2xl border ${running ? 'border-ink' : 'border-hairline hover:border-hairline-strong'} p-4 sm:p-5 transition-colors overflow-hidden">
           <!-- Meta trận đấu -->
@@ -1643,13 +1735,13 @@
               ${statusBadge}
             </div>
             ${
-              hasAnyValue
+              hasAnyValue && !isViewingSnapshot
                 ? `<button onclick="clearMatch(${m.id})" class="text-[12px] font-medium text-ink-faint hover:text-[#B91C1C] transition cursor-pointer touch-manipulation">Xóa</button>`
                 : ''
             }
           </div>
 
-          <!-- Bảng nhập tỉ số -->
+          <!-- Bảng nhập / hiển thị tỉ số -->
           <div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2.5 sm:gap-4">
             <!-- Đội nhà -->
             <div class="flex flex-col items-center sm:items-end gap-1.5 pt-1 min-w-0">
@@ -1660,40 +1752,7 @@
               ${homePtsBadge}
             </div>
 
-            <!-- Khung tỉ số trung tâm + stepper gọn bên dưới -->
-            <div class="flex items-start gap-1.5 sm:gap-2">
-              <div class="flex flex-col items-center gap-1.5">
-                <input
-                  type="number" min="0" inputmode="numeric"
-                  data-score-key="${m.id}-homeScore"
-                  value="${m.homeScore}"
-                  placeholder="–"
-                  oninput="updateScore(${m.id}, 'homeScore', this.value)"
-                  class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
-                />
-                <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
-                  <button onclick="adjustScore(${m.id}, 'homeScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${home.name}">−</button>
-                  <button onclick="adjustScore(${m.id}, 'homeScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${home.name}">+</button>
-                </div>
-              </div>
-
-              <span class="text-ink-faint font-semibold text-[16px] leading-[44px] select-none">:</span>
-
-              <div class="flex flex-col items-center gap-1.5">
-                <input
-                  type="number" min="0" inputmode="numeric"
-                  data-score-key="${m.id}-awayScore"
-                  value="${m.awayScore}"
-                  placeholder="–"
-                  oninput="updateScore(${m.id}, 'awayScore', this.value)"
-                  class="w-[48px] sm:w-[54px] h-11 rounded-xl bg-surface-pill focus:bg-white border border-transparent focus:border-ink text-center text-[19px] font-bold tabular-nums text-ink placeholder:text-ink-faint outline-none transition"
-                />
-                <div class="inline-flex items-center w-[48px] sm:w-[54px] h-6 rounded-full border border-hairline bg-white overflow-hidden divide-x divide-hairline">
-                  <button onclick="adjustScore(${m.id}, 'awayScore', -1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Giảm tỉ số ${away.name}">−</button>
-                  <button onclick="adjustScore(${m.id}, 'awayScore', 1)" class="flex-1 h-full hover:bg-surface-pill active:bg-surface-hover text-ink-muted hover:text-ink text-[13px] font-medium leading-none cursor-pointer transition touch-manipulation" aria-label="Tăng tỉ số ${away.name}">+</button>
-                </div>
-              </div>
-            </div>
+            ${scoreCenterHtml}
 
             <!-- Đội khách -->
             <div class="flex flex-col items-center sm:items-start gap-1.5 pt-1 min-w-0">
@@ -1712,13 +1771,7 @@
             <div class="flex items-center gap-1.5 min-w-0">
               ${timeInfoHtml}
             </div>
-            <button
-              onclick="openLiveMatch(${m.id}, ${autoStartOnOpen})"
-              class="h-9 px-4 rounded-full text-[12.5px] font-semibold inline-flex items-center gap-1.5 transition active:scale-[0.97] cursor-pointer touch-manipulation shrink-0 ${actionBtnCls}"
-            >
-              ${actionBtnIcon}
-              <span>${actionBtnLabel}</span>
-            </button>
+            ${footerActionHtml}
           </div>
         </div>
       `;
@@ -2115,7 +2168,43 @@
         .join('');
     }
 
+    function renderSnapshotChrome() {
+      const banner = document.getElementById('snapshot-banner');
+      const title = document.getElementById('snapshot-banner-title');
+      const resetBtn = document.getElementById('btn-reset-header');
+      const feeEditor = document.getElementById('pitch-fee-editor');
+      const feeReadonly = document.getElementById('pitch-fee-readonly');
+      const feeReadonlyVal = document.getElementById('pitch-fee-readonly-val');
+      const scheduleSubtitle = document.getElementById('schedule-subtitle');
+
+      if (isViewingSnapshot) {
+        title.textContent = snapshotDateLabel ? `Kết quả đã lưu · ${snapshotDateLabel}` : 'Kết quả đã lưu';
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        resetBtn.classList.add('hidden');
+        feeEditor.classList.add('hidden');
+        if (scheduleSubtitle) scheduleSubtitle.textContent = 'Vòng tròn 2 lượt · 6 trận';
+        if (state.pitchFee > 0) {
+          feeReadonlyVal.textContent = formatVND(state.pitchFee);
+          feeReadonly.classList.remove('hidden');
+          feeReadonly.classList.add('inline-flex');
+        } else {
+          feeReadonly.classList.add('hidden');
+          feeReadonly.classList.remove('inline-flex');
+        }
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        resetBtn.classList.remove('hidden');
+        feeEditor.classList.remove('hidden');
+        feeReadonly.classList.add('hidden');
+        feeReadonly.classList.remove('inline-flex');
+        if (scheduleSubtitle) scheduleSubtitle.textContent = 'Chạm «Bấm giờ» từng trận để mở màn hình lớn';
+      }
+    }
+
     function renderAll() {
+      renderSnapshotChrome();
       const { sorted, completedCount, h2hExplanation } = calculateStandings();
       renderStandings(sorted, completedCount, h2hExplanation);
       renderMatches();
@@ -2244,14 +2333,161 @@
       const num = digits ? parseInt(digits, 10) : 0;
       state.pitchFee = num;
       input.value = num > 0 ? num.toLocaleString('vi-VN') : '';
-      saveState({ immediate: false });
+      saveState();
       const { sorted, completedCount } = calculateStandings();
       renderSettlement(sorted, completedCount);
     }
 
     // =========================================================================
-    // 8. MODAL & TOAST
+    // 8. LƯU & CHIA SẺ LINK KẾT QUẢ, MODAL & TOAST
     // =========================================================================
+    let currentShareUrl = '';
+
+    function openShareModal() {
+      const { sorted, completedCount } = calculateStandings();
+      currentShareUrl = buildShareUrl();
+
+      const dateText = isViewingSnapshot && snapshotDateLabel
+        ? snapshotDateLabel
+        : formatCompactDate(getTodayCompactDate());
+      const feeText = state.pitchFee > 0 ? ` · Tiền sân ${formatVND(state.pitchFee)}` : '';
+
+      document.getElementById('share-summary-meta').textContent =
+        `Ngày ${dateText} · ${completedCount}/6 trận${feeText}`;
+
+      const leaderEl = document.getElementById('share-summary-leader');
+      if (completedCount === 0) {
+        leaderEl.textContent = 'Chưa có trận nào hoàn tất — nhập tỉ số rồi gửi link cho anh em nhé';
+      } else {
+        const top = sorted[0];
+        leaderEl.textContent = `Dẫn đầu: ${TEAMS[top.id].name} (${top.pts} điểm · Hiệu số ${top.gd > 0 ? '+' : ''}${top.gd})`;
+      }
+
+      document.getElementById('share-link-input').value = currentShareUrl;
+
+      const copyBtn = document.getElementById('btn-copy-share-link');
+      copyBtn.querySelector('span').textContent = 'Sao chép link';
+
+      const nativeBtn = document.getElementById('btn-native-share');
+      if (navigator.share) {
+        nativeBtn.classList.remove('hidden');
+        nativeBtn.classList.add('inline-flex');
+      } else {
+        nativeBtn.classList.add('hidden');
+        nativeBtn.classList.remove('inline-flex');
+      }
+
+      const modal = document.getElementById('share-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('share-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyShareLink() {
+      if (!currentShareUrl) return;
+      const onCopied = () => {
+        const copyBtn = document.getElementById('btn-copy-share-link');
+        if (copyBtn) copyBtn.querySelector('span').textContent = 'Đã sao chép link';
+        showToast('Đã sao chép link kết quả!');
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentShareUrl).then(onCopied).catch(() => {
+          fallbackCopyText(currentShareUrl, onCopied);
+        });
+      } else {
+        fallbackCopyText(currentShareUrl, onCopied);
+      }
+    }
+
+    function fallbackCopyText(text, onSuccess) {
+      const input = document.getElementById('share-link-input');
+      if (input) {
+        input.focus();
+        input.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+          return;
+        } catch (_) {}
+      }
+      showToast('Hãy chọn và sao chép link ở ô phía trên');
+    }
+
+    async function nativeShareLink() {
+      if (!navigator.share || !currentShareUrl) return;
+      const { completedCount } = calculateStandings();
+      try {
+        await navigator.share({
+          title: 'Tam Quốc Diễn Nghĩa — Kết quả buổi đá',
+          text: `Kết quả Tam Quốc Diễn Nghĩa (${completedCount}/6 trận):`,
+          url: currentShareUrl,
+        });
+      } catch (_) {}
+    }
+
+    function enableEditFromSnapshot() {
+      isViewingSnapshot = false;
+      snapshotDateLabel = '';
+      if (window.location.hash) {
+        try {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        } catch (_) {}
+      }
+      saveState();
+      const feeInput = document.getElementById('pitch-fee-input');
+      if (feeInput) {
+        feeInput.value = state.pitchFee > 0 ? state.pitchFee.toLocaleString('vi-VN') : '';
+      }
+      ensureTickerRunning();
+      renderAll();
+      showToast('Đã mở khóa chỉnh sửa');
+    }
+
+    function startFreshFromSnapshot() {
+      isViewingSnapshot = false;
+      snapshotDateLabel = '';
+      if (window.location.hash) {
+        try {
+          history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        } catch (_) {}
+      }
+      loadState();
+      const feeInput = document.getElementById('pitch-fee-input');
+      if (feeInput) {
+        feeInput.value = state.pitchFee > 0 ? state.pitchFee.toLocaleString('vi-VN') : '';
+      }
+      ensureTickerRunning();
+      renderAll();
+    }
+
+    function hydrateFromUrlOrLocal() {
+      const snap = decodeSnapshotFromHash(window.location.hash);
+      if (snap) {
+        pauseAllMatchTimers();
+        if (activeLiveMatchId !== null) closeLiveMatch();
+        isViewingSnapshot = true;
+        snapshotDateLabel = snap.dateLabel || '';
+        state.matches = snap.matches;
+        state.pitchFee = snap.pitchFee;
+      } else {
+        isViewingSnapshot = false;
+        snapshotDateLabel = '';
+        loadState();
+      }
+      const feeInput = document.getElementById('pitch-fee-input');
+      if (feeInput) {
+        feeInput.value = state.pitchFee > 0 ? state.pitchFee.toLocaleString('vi-VN') : '';
+      }
+      ensureTickerRunning();
+      renderAll();
+    }
+
     let toastTimeout = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
@@ -2306,7 +2542,7 @@
       showToast('Đã đặt lại toàn bộ giải đấu');
     }
 
-    ['rules-modal', 'reset-modal'].forEach((id) => {
+    ['rules-modal', 'reset-modal', 'share-modal'].forEach((id) => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) {
           e.target.classList.add('hidden');
@@ -2319,6 +2555,7 @@
       if (e.key === 'Escape') {
         closeRulesModal();
         closeResetModal();
+        closeShareModal();
         if (activeLiveMatchId !== null) {
           closeLiveMatch();
         }
@@ -2332,17 +2569,15 @@
       }
     });
 
+    window.addEventListener('hashchange', () => {
+      hydrateFromUrlOrLocal();
+    });
+
     // =========================================================================
     // 9. KHỞI TẠO ỨNG DỤNG
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      if (state.pitchFee > 0) {
-        document.getElementById('pitch-fee-input').value = state.pitchFee.toLocaleString('vi-VN');
-      }
-      ensureTickerRunning();
-      renderAll();
-      initCloudSync();
+      hydrateFromUrlOrLocal();
     });
   </script>
 </body>
